@@ -10,8 +10,8 @@
 - [x] בדיקת חיבור: `/api/health`
 - [x] `CLAUDE.md`
 - [x] `docs/PRODUCT.md` ו-`docs/ROADMAP.md`
-- [ ] פרויקט ב-Vercel מחובר למאגר, עם משתני הסביבה של Supabase
-- [ ] האתר עולה בקישור, ו-`/api/health` מחזיר `ok: true`
+- [x] פרויקט ב-Vercel (`chef-a`) מחובר למאגר, עם משתני הסביבה של Supabase, ושרת באזור fra1
+- [x] האתר עולה בקישור https://chef-a.vercel.app, ו-`/api/health` מחזיר `ok: true`
 
 ## מוכן כש
 יש אתר ריק בעברית עם הצבעים והפונט, שעולה לאוויר בקישור מ-Vercel, וכל שינוי ב-GitHub מעדכן אותו לבד.
