@@ -1,0 +1,57 @@
+# CLAUDE.md – הוראות עבודה בפרויקט Chefa
+
+המסמך הזה מתאר **איך** בונים. **מה** בונים מופיע ב-`docs/PRODUCT.md`, וסדר העבודה ב-`docs/ROADMAP.md`. קוראים את שניהם לפני שמתחילים שלב.
+
+## הסטאק
+
+| שכבה | כלי |
+|---|---|
+| מסכים | Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 |
+| נתונים, כניסה, קבצים | Supabase (Postgres + RLS, Auth, Storage) – פרויקט `chefa`, ref `skbcuoazqarovjiprxxs`, אזור `eu-central-1` (פרנקפורט) |
+| אירוח | Vercel – פרויקט `chefa`, מחובר ל-`Amitrozenbouch/ChefA`, כל push ל-`main` עולה לאוויר |
+| שרת | Server Actions / Route Handlers ב-Next.js; Supabase Edge Functions ו-Cron להודעות ומשימות מתוזמנות |
+
+## מבנה התיקיות
+
+```
+src/app/            דפים ו-Route Handlers (App Router)
+src/components/     רכיבי UI משותפים
+src/lib/supabase/   client.ts (דפדפן) ו-server.ts (שרת)
+supabase/migrations/ כל שינוי במסד נתונים, קובץ SQL לכל שינוי
+docs/               PRODUCT.md, ROADMAP.md, phases/
+```
+
+## חוקים קבועים
+
+### עברית ומימין לשמאל
+- `<html lang="he" dir="rtl">` כבר מוגדר. לא מגדירים `dir` מחדש ברכיבים.
+- משתמשים **רק** במחלקות לוגיות: `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`, `rounded-s-`/`rounded-e-`. לא `ml-`/`mr-`/`left-`/`right-`/`text-left`.
+- אייקונים של כיוון (חצים, "הבא") מתהפכים: `rtl:rotate-180`.
+- מספרי טלפון, כתובות אימייל וקישורים בתוך טקסט עברי עוטפים ב-`<bdi>` או `dir="ltr"`.
+- כל הטקסט שמוצג למשתמש בעברית.
+
+### עיצוב
+- צבעים רק מהטוקנים שב-`src/app/globals.css`: `brand`, `brand-light`, `ink`, `cream`, `espresso`, `cocoa`. לא כותבים קודי צבע ישירות במחלקות.
+- פונט Heebo, מוגדר ב-`layout.tsx`.
+- קודם כל טלפון: בונים ל-375px ומרחיבים משם.
+- המסכים כבר עוצבו: https://claude.ai/artifact/BJzyHw5mJ5hrELQ61jn1Xe – בונים לפיהם.
+
+### נתונים ואבטחה
+- **RLS פעיל על כל טבלה**, עם מדיניות מפורשת לפי טבלת ההרשאות ב-PRODUCT.md §8.
+- בצד הלקוח רק `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. המפתח הסודי (secret / service_role) לעולם לא בקוד, לא בקובץ שנשמר ב-git ולא במשתנה שמתחיל ב-`NEXT_PUBLIC_`.
+- כל שינוי סכמה נשמר כקובץ ב-`supabase/migrations/` באותו commit שבו הוא מופעל.
+- שומרים **תאריך לידה** של השף ולא גיל; הגיל מחושב בתצוגה.
+- תמונות ב-Supabase Storage. העלאה רק מהמכשיר (קובץ/מצלמה), אף פעם לא מקישור.
+
+### Next.js 16
+- `cookies()`, `headers()` ו-`params` הם async – תמיד `await`.
+- רענון סשן של Supabase נעשה ב-`src/proxy.ts` (מה שהיה `middleware.ts` בגרסאות קודמות). יתווסף עם הכניסה בשלב 1.
+
+### חוקים עסקיים שהקוד חייב לכבד (PRODUCT.md §5)
+אין מחירים בשום מקום · כל פרופיל ופוסט עובר אישור אדמין לפני שהוא מוצג · סעיף ריק לא מוצג · סינון לפי סוג אוכל בלבד · כל לחיצה על כפתור יצירת קשר נספרת · מסך הכניסה ללקוח לא קופץ מעצמו.
+
+## תהליך עבודה
+1. בתחילת שלב: יוצרים `docs/phases/phase-N.md` עם המשימות ותנאי "מוכן כש".
+2. עובדים ישירות על `main` בשלב הזה (אין עדיין משתמשים אמיתיים). כל commit צריך לעבור build.
+3. אין גישה ל-npm בסשן הענן, ולכן הבדיקה היא ה-build של Vercel: אחרי כל push בודקים שהפריסה הצליחה (`/api/health` מחזיר `ok: true`).
+4. בסוף שלב: מעדכנים את הסטטוס ב-`docs/ROADMAP.md` ואת השאלות הפתוחות ב-`docs/PRODUCT.md`, וגם את המסמכים בפרויקט ב-claude.ai.

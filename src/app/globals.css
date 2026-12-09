@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Chefa design tokens (PRODUCT.md §9). Use these names in classes, e.g. bg-brand, text-ink, bg-cream. */
+@theme inline {
+  --color-brand: #c2410c; /* orange – the action color */
+  --color-brand-light: #fb923c; /* light orange on dark backgrounds */
+  --color-ink: #1c1917; /* near-black text */
+  --color-cream: #faf7f2; /* light background */
+  --color-espresso: #2b211c; /* dark background */
+  --color-cocoa: #3b2f26; /* dark background, raised */
+
+  --font-sans: var(--font-heebo), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
