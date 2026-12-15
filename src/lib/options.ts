@@ -41,6 +41,17 @@ export const OPTION_LABELS: Record<string, string> = {
   setup: "שולחנות, מפות והקמה",
 };
 
+/** Option ids per group, in display order. Mirrors the seed migration – keep all three in sync. */
+export const OPTION_GROUPS = {
+  region: ["north", "haifa", "sharon", "center", "tel-aviv", "jerusalem", "shfela", "south", "eilat"],
+  meal: ["tasting", "fine-dining", "buffet", "shabbat", "home-style", "bbq"],
+  cuisine: ["italian", "asian", "mediterranean", "vegan"],
+  occasion: ["bachelorette", "friday-dinner", "small-wedding", "birthday", "family", "corporate"],
+  catering_service: ["dishes", "disposables", "staff", "setup"],
+} satisfies Record<string, string[]>;
+
+export type OptionGroup = keyof typeof OPTION_GROUPS;
+
 export function optionLabel(id: string | null | undefined): string {
   if (!id) return "";
   return OPTION_LABELS[id] ?? id;

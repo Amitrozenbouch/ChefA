@@ -5,6 +5,7 @@ export type ChefCategory = "private_chef" | "catering";
 export type ListingStatus = "draft" | "pending" | "approved" | "changes_requested";
 export type KosherLevel = "kosher" | "kosher_mehadrin" | "not_kosher";
 export type CollageLayout = "grid4" | "big3" | "tall3";
+export type PhotoKind = "main" | "gallery" | "menu";
 
 export interface Profile {
   id: string;
@@ -42,4 +43,13 @@ export interface Chef {
   catering_services: string[];
   status: ListingStatus;
   is_demo: boolean;
+}
+
+export interface ChefPhoto {
+  id: string;
+  chef_id: string;
+  storage_path: string;
+  kind: PhotoKind;
+  position: number;
+  status: ListingStatus;
 }

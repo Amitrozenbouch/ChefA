@@ -6,7 +6,7 @@ import { STATUS_LABELS } from "@/lib/options";
 import type { ListingStatus } from "@/lib/types";
 import { signOut } from "./actions";
 
-/** Personal area – skeleton. Chef tools (profile editing, notes, stats) arrive in phases 2–5. */
+/** Personal area. Chef tools (admin notes, stats) arrive in phases 3–5. */
 export default async function MePage() {
   const { supabase, user, profile } = await getCurrentUser();
   if (!user) redirect("/login?next=/me");
@@ -31,6 +31,11 @@ export default async function MePage() {
             <div className="mt-3 flex flex-col gap-2">
               <p>{chef.display_name ?? "פרופיל ללא שם"}</p>
               <p className="text-sm text-ink/70">סטטוס: {STATUS_LABELS[chef.status]}</p>
+              {(chef.status === "draft" || chef.status === "changes_requested") && (
+                <Link href="/join" className="mt-1 rounded-full bg-brand px-6 py-3 text-center font-semibold text-white">
+                  {chef.status === "draft" ? "המשך בניית הפרופיל" : "תיקון ושליחה מחדש"}
+                </Link>
+              )}
               {chef.status === "approved" && chef.slug && (
                 <Link href={`/chef/${chef.slug}`} className="font-semibold text-brand">
                   לצפייה בפרופיל
