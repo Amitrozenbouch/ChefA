@@ -3,7 +3,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { ChefCard, type FeedChef } from "@/components/ChefCard";
 import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
 import { OPTION_GROUPS, optionLabel } from "@/lib/options";
-import { createClient } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth";
 import type { ChefCategory } from "@/lib/types";
 
 type Props = { searchParams: Promise<{ type?: string; food?: string }> };
@@ -34,7 +34,7 @@ export default async function FeedPage({ searchParams }: Props) {
   const type = params.type === "private_chef" || params.type === "catering" ? params.type : undefined;
   const food = params.food && FOOD_FILTERS.includes(params.food) ? params.food : undefined;
 
-  const supabase = await createClient();
+  const { supabase, user } = await getCurrentUser();
   let query = supabase
     .from("chefs")
     .select(`${PUBLIC_CHEF_COLUMNS}, chef_photos(storage_path, kind, position, status)`)
@@ -45,7 +45,24 @@ export default async function FeedPage({ searchParams }: Props) {
   if (type) query = query.eq("category", type);
   if (food) query = query.contains("food_tags", [food]);
   const { data, error } = await query;
-  const chefs = (data ?? []) as unknown as FeedChef[];
+  let chefs = (data ?? []) as unknown as FeedChef[];
+
+  // Signed-in customer: their favorites (for the hearts) and taste preferences. Preferences reorder the feed,
+  // they never hide anyone – chefs matching more of the customer's tastes come first.
+  let saved = new Set<string>();
+  if (user) {
+    const [{ data: favs }, { data: prefs }] = await Promise.all([
+      supabase.from("favorites").select("chef_id").eq("customer_id", user.id),
+      supabase.from("customer_preferences").select("food_tags").eq("customer_id", user.id).maybeSingle<{ food_tags: string[] }>(),
+    ]);
+    saved = new Set(((favs ?? []) as { chef_id: string }[]).map((f) => f.chef_id));
+    const tastes = new Set(prefs?.food_tags ?? []);
+    if (tastes.size > 0) {
+      const score = (c: FeedChef) => c.food_tags.filter((t) => tastes.has(t)).length;
+      chefs = chefs.map((c, i) => ({ c, i, s: score(c) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.c);
+    }
+  }
+  const returnTo = href(type, food);
 
   return (
     <>
@@ -90,7 +107,7 @@ export default async function FeedPage({ searchParams }: Props) {
         </details>
 
         {chefs.map((chef) => (
-          <ChefCard key={chef.id} chef={chef} />
+          <ChefCard key={chef.id} chef={chef} saved={saved.has(chef.id)} loggedIn={!!user} returnTo={returnTo} />
         ))}
 
         {chefs.length === 0 && (

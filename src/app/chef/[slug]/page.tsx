@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { ContactButtons, ShareButton } from "@/components/ContactButtons";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { getCurrentUser } from "@/lib/auth";
 import { PhotoCollage } from "@/components/PhotoCollage";
 import { ProfileViewTracker } from "@/components/Tracking";
 import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
@@ -69,6 +71,10 @@ export default async function ChefProfilePage({ params }: Props) {
   const found = await getChef(slug);
   if (!found) notFound();
   const { chef, photos } = found;
+  const { supabase, user } = await getCurrentUser();
+  const { data: fav } = user
+    ? await supabase.from("favorites").select("chef_id").eq("customer_id", user.id).eq("chef_id", chef.id).maybeSingle()
+    : { data: null };
 
   const live = chef.status === "approved";
   const catering = chef.category === "catering";
@@ -194,7 +200,12 @@ export default async function ChefProfilePage({ params }: Props) {
           </Section>
         )}
 
-        <ShareButton chefId={chef.id} name={chef.display_name ?? ""} counted={live} />
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {live && (
+            <FavoriteButton chefId={chef.id} initialSaved={!!fav} loggedIn={!!user} returnTo={`/chef/${chef.slug}`} variant="inline" />
+          )}
+          <ShareButton chefId={chef.id} name={chef.display_name ?? ""} counted={live} />
+        </div>
       </main>
     </>
   );

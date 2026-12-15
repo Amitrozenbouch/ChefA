@@ -75,6 +75,16 @@ export default async function MePage() {
           )}
         </section>
 
+        <section className="flex flex-col gap-1 rounded-3xl bg-white p-5 ring-1 ring-ink/5">
+          <h2 className="text-lg font-bold">בתור לקוח</h2>
+          <Link href="/me/favorites" className="py-2 font-semibold text-brand">
+            המועדפים שלי
+          </Link>
+          <Link href="/me/preferences" className="py-2 font-semibold text-brand">
+            העדפות טעם
+          </Link>
+        </section>
+
         {profile?.role === "admin" && (
           <Link href="/admin" className="rounded-3xl bg-espresso p-5 font-semibold text-cream">
             מסך אדמין

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PhotoCollage } from "@/components/PhotoCollage";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { CardViewTracker } from "@/components/Tracking";
 import { CATEGORY_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
 import { type PhotoRef, collagePhotos, photoUrl } from "@/lib/photos";
@@ -13,14 +14,19 @@ export type FeedChef = Omit<Chef, "edit" | "edit_status" | "edit_submitted_at"> 
  * No price and no guest range on the card (PRODUCT.md §4.1). Each card counts a "card view" once seen.
  * The swipe gallery and the peek at the next chef come with the design pass.
  */
-export function ChefCard({ chef }: { chef: FeedChef }) {
+type Props = { chef: FeedChef; saved: boolean; loggedIn: boolean; returnTo: string };
+
+export function ChefCard({ chef, saved, loggedIn, returnTo }: Props) {
   const age = ageFromBirthDate(chef.birth_date);
   const line = [CATEGORY_LABELS[chef.category], optionLabel(chef.region)].filter(Boolean).join(" · ");
   const urls = collagePhotos(chef.chef_photos ?? []).map((p) => photoUrl(p.storage_path));
 
   return (
     <CardViewTracker chefId={chef.id}>
-      <article className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink/5">
+      <article className="relative overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink/5">
+        <div className="absolute end-3 top-3 z-10">
+          <FavoriteButton chefId={chef.id} initialSaved={saved} loggedIn={loggedIn} returnTo={returnTo} />
+        </div>
         <Link href={`/chef/${chef.slug}`} className="block">
           <PhotoCollage layout={chef.collage_layout} urls={urls} className="aspect-[4/3]" />
           <div className="flex flex-col gap-1 p-4">
