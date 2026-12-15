@@ -17,8 +17,8 @@ export async function createClient() {
           try {
             cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
-            // Called from a Server Component, where cookies are read-only. Safe to ignore
-            // once session refresh is handled in proxy.ts (added with login in phase 1).
+            // Called from a Server Component, where cookies are read-only. Safe to ignore:
+            // src/proxy.ts refreshes the session on every request.
           }
         },
       },

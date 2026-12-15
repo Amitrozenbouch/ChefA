@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { AppHeader } from "@/components/AppHeader";
+import { getCurrentUser } from "@/lib/auth";
+import { STATUS_LABELS } from "@/lib/options";
+import type { ListingStatus } from "@/lib/types";
+import { signOut } from "./actions";
+
+/** Personal area – skeleton. Chef tools (profile editing, notes, stats) arrive in phases 2–5. */
+export default async function MePage() {
+  const { supabase, user, profile } = await getCurrentUser();
+  if (!user) redirect("/login?next=/me");
+
+  const { data: chef } = await supabase
+    .from("chefs")
+    .select("id, display_name, slug, status")
+    .eq("owner_id", user.id)
+    .maybeSingle<{ id: string; display_name: string | null; slug: string | null; status: ListingStatus }>();
+
+  const name = profile?.full_name ?? user.email ?? "";
+
+  return (
+    <>
+      <AppHeader />
+      <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-6">
+        <h1 className="text-2xl font-extrabold">שלום{name ? `, ${name}` : ""}</h1>
+
+        <section className="rounded-3xl bg-white p-5 ring-1 ring-ink/5">
+          <h2 className="text-lg font-bold">הפרופיל שלי ב-Chefa</h2>
+          {chef ? (
+            <div className="mt-3 flex flex-col gap-2">
+              <p>{chef.display_name ?? "פרופיל ללא שם"}</p>
+              <p className="text-sm text-ink/70">סטטוס: {STATUS_LABELS[chef.status]}</p>
+              {chef.status === "approved" && chef.slug && (
+                <Link href={`/chef/${chef.slug}`} className="font-semibold text-brand">
+                  לצפייה בפרופיל
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-col gap-3">
+              <p className="text-ink/70">עוד לא בנית פרופיל. שפים וחברות קייטרינג נרשמים כאן.</p>
+              <Link href="/join" className="rounded-full bg-brand px-6 py-3 text-center font-semibold text-white">
+                בניית פרופיל שף
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {profile?.role === "admin" && (
+          <Link href="/admin" className="rounded-3xl bg-espresso p-5 font-semibold text-cream">
+            מסך אדמין
+          </Link>
+        )}
+
+        <form action={signOut}>
+          <button type="submit" className="h-12 w-full rounded-full ring-1 ring-ink/15">
+            יציאה
+          </button>
+        </form>
+      </main>
+    </>
+  );
+}
