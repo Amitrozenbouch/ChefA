@@ -20,7 +20,7 @@ export function sessionId(): string {
   }
 }
 
-/** Counts a view once per chef per browser tab session, so scrolling back and forth doesn't inflate the numbers. */
+/** Sends a view once per chef per tab session (the DB also counts each person once a day). */
 export function trackOnce(chefId: string, event: "card_view" | "profile_view") {
   const key = `chefa_seen_${event}_${chefId}`;
   try {
@@ -32,7 +32,30 @@ export function trackOnce(chefId: string, event: "card_view" | "profile_view") {
   track(chefId, event);
 }
 
+const OWN_KEY = "chefa_own_chefs";
+
+/** Marks this browser as belonging to the chef, so their own visits don't count even when they're logged out. */
+export function markOwnDevice(chefId: string) {
+  try {
+    const own = new Set((localStorage.getItem(OWN_KEY) ?? "").split(",").filter(Boolean));
+    own.add(chefId);
+    localStorage.setItem(OWN_KEY, [...own].join(","));
+  } catch {
+    // storage blocked
+  }
+}
+
+function isOwnDevice(chefId: string) {
+  try {
+    return (localStorage.getItem(OWN_KEY) ?? "").split(",").includes(chefId);
+  } catch {
+    return false;
+  }
+}
+
 export function track(chefId: string, event: TrackEvent) {
+  // Automated browsers (screenshots, tests) and the chef's own devices are not counted.
+  if (typeof navigator === "undefined" || navigator.webdriver || isOwnDevice(chefId)) return;
   const body = JSON.stringify({ chefId, event, sessionId: sessionId() });
   try {
     // text/plain keeps sendBeacon simple in every browser; the route parses the JSON itself.

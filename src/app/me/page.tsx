@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
+import { OwnDeviceMarker } from "@/components/Tracking";
 import { getCurrentUser } from "@/lib/auth";
 import { STATUS_LABELS } from "@/lib/options";
 import type { ListingStatus } from "@/lib/types";
@@ -29,6 +30,7 @@ export default async function MePage() {
   return (
     <>
       <AppHeader />
+      {chef && <OwnDeviceMarker chefId={chef.id} />}
       <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-6">
         <h1 className="text-2xl font-extrabold">שלום{name ? `, ${name}` : ""}</h1>
 

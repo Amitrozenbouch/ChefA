@@ -18,6 +18,8 @@ type Numbers = {
   whatsapp: number;
   phone: number;
   instagram: number;
+  /** Distinct people who contacted through any channel. */
+  contacts: number;
 };
 type Stats = Record<Period, Numbers> & { joined: string };
 
@@ -64,7 +66,7 @@ export default async function StatsPage({ searchParams }: Props) {
     supabase.from("chef_photos").select("id", { count: "exact", head: true }).eq("chef_id", chef.id).eq("status", "approved").neq("kind", "menu"),
   ]);
   const n = (stats as Stats | null)?.[period];
-  const contacts = n ? n.whatsapp + n.phone + n.instagram : 0;
+  const contacts = n?.contacts ?? 0;
   const tips = n ? buildTips(chef, photoCount ?? 0, n, contacts) : [];
   const q = (p: Period) => `/me/stats?period=${p}${asAdmin ? `&chef=${chef.id}` : ""}`;
 
@@ -97,7 +99,7 @@ export default async function StatsPage({ searchParams }: Props) {
         ) : (
           <>
             <section className="rounded-3xl bg-espresso p-5 text-cream">
-              <p className="text-sm opacity-80">פניות אליך</p>
+              <p className="text-sm opacity-80">אנשים שפנו אליך</p>
               <p className="text-5xl font-extrabold">{contacts}</p>
               <ul className="mt-3 flex gap-4 text-sm">
                 <li>וואטסאפ {n.whatsapp}</li>
@@ -107,14 +109,14 @@ export default async function StatsPage({ searchParams }: Props) {
             </section>
 
             <section className="grid grid-cols-2 gap-3">
-              <Stat label="ראו את הכרטיס שלך בפיד" value={n.card_views} />
+              <Stat label="אנשים ראו את הכרטיס שלך בפיד" value={n.card_views} />
               <Stat
-                label="נכנסו לפרופיל"
+                label="אנשים נכנסו לפרופיל"
                 value={n.profile_views}
                 note={percent(n.profile_views, n.card_views) !== null ? `${percent(n.profile_views, n.card_views)}% ממי שראה את הכרטיס` : undefined}
               />
-              <Stat label="שמרו אותך במועדפים" value={n.saves} />
-              <Stat label="שיתפו את הפרופיל" value={n.shares} />
+              <Stat label="אנשים שמרו אותך במועדפים" value={n.saves} />
+              <Stat label="אנשים שיתפו את הפרופיל" value={n.shares} />
             </section>
 
             {percent(contacts, n.profile_views) !== null && (
@@ -142,7 +144,8 @@ export default async function StatsPage({ searchParams }: Props) {
         )}
 
         <p className="text-xs text-ink/60">
-          צפייה בכרטיס נספרת כשהכרטיס מופיע על המסך לפחות שנייה. כל אדם נספר פעם אחת בכל ביקור. הצפיות והלחיצות שלך לא נספרות.
+          כל המספרים הם אנשים שונים: מי שנכנס כמה פעמים נספר פעם אחת. צפייה בכרטיס נספרת כשהכרטיס מופיע על המסך לפחות שנייה.
+          לא נספרים: את/ה עצמך (גם מכל מכשיר שנכנסת ממנו לאזור האישי), הצוות של Chefa ורובוטים.
         </p>
         <Link href={asAdmin ? `/admin/chefs/${chef.id}` : "/me"} className="font-semibold text-brand">
           חזרה

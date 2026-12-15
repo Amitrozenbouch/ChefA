@@ -1,16 +1,21 @@
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * POST /api/track – records one event for an approved chef:
- * card_view / profile_view / share → engagement_events; whatsapp / phone / instagram → contact_clicks.
- * The chef's own views and clicks are not counted. Always answers 204, so tracking never breaks the page.
+ * POST /api/track – records one event for an approved chef through record_event() in the DB, which:
+ * skips the chef themself and admins, and ignores the same event by the same person within 24 hours.
+ * Here we also drop bots (crawlers, link previews, Vercel's deployment screenshots).
+ * Always answers 204, so tracking never breaks the page.
  */
-const ENGAGEMENT = ["card_view", "profile_view", "share"];
-const CONTACT = ["whatsapp", "phone", "instagram"];
+const EVENTS = ["card_view", "profile_view", "share", "whatsapp", "phone", "instagram"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|vercel|screenshot|facebookexternalhit|curl|wget|python|node-fetch|axios/i;
 
 export async function POST(request: Request) {
   const done = new Response(null, { status: 204 });
+
+  const userAgent = request.headers.get("user-agent") ?? "";
+  if (!userAgent || BOT.test(userAgent)) return done;
+
   let body: { chefId?: unknown; event?: unknown; sessionId?: unknown };
   try {
     body = JSON.parse(await request.text());
@@ -19,26 +24,13 @@ export async function POST(request: Request) {
   }
 
   const chefId = typeof body.chefId === "string" && UUID.test(body.chefId) ? body.chefId : null;
-  const event = typeof body.event === "string" ? body.event : "";
-  const sessionId = typeof body.sessionId === "string" ? body.sessionId.slice(0, 64) : null;
-  if (!chefId || (!ENGAGEMENT.includes(event) && !CONTACT.includes(event))) return done;
+  const event = typeof body.event === "string" && EVENTS.includes(body.event) ? body.event : null;
+  const sessionId = typeof body.sessionId === "string" && UUID.test(body.sessionId) ? body.sessionId : null;
+  if (!chefId || !event) return done;
 
   try {
     const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    const { data: chef } = await supabase
-      .from("chefs")
-      .select("owner_id, status")
-      .eq("id", chefId)
-      .maybeSingle<{ owner_id: string | null; status: string }>();
-    if (!chef || chef.status !== "approved" || (user && chef.owner_id === user.id)) return done;
-
-    const row = { chef_id: chefId, customer_id: user?.id ?? null, session_id: sessionId || null };
-    if (CONTACT.includes(event)) await supabase.from("contact_clicks").insert({ ...row, channel: event });
-    else await supabase.from("engagement_events").insert({ ...row, type: event });
+    await supabase.rpc("record_event", { p_chef_id: chefId, p_event: event, p_session: sessionId });
   } catch {
     // tracking is best effort
   }

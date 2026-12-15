@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
-import { trackOnce } from "@/lib/track";
+import { markOwnDevice, trackOnce } from "@/lib/track";
 
 /** Counts a feed card as seen once at least half of it has been on screen for a second. */
 export function CardViewTracker({ chefId, children }: { chefId: string; children: ReactNode }) {
@@ -38,6 +38,14 @@ export function CardViewTracker({ chefId, children }: { chefId: string; children
 export function ProfileViewTracker({ chefId }: { chefId: string }) {
   useEffect(() => {
     trackOnce(chefId, "profile_view");
+  }, [chefId]);
+  return null;
+}
+
+/** Rendered in the chef's personal area: from now on this browser doesn't count toward their own numbers. */
+export function OwnDeviceMarker({ chefId }: { chefId: string }) {
+  useEffect(() => {
+    markOwnDevice(chefId);
   }, [chefId]);
   return null;
 }
