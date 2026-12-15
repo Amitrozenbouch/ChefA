@@ -25,25 +25,26 @@ export function ContactButtons({ chefId, name, whatsapp, phone, instagram, count
   const click = (event: "whatsapp" | "phone" | "instagram") => counted && track(chefId, event);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex gap-2">
       {whatsapp && (
         <a
           href={`https://wa.me/${international(whatsapp)}?text=${encodeURIComponent(message)}`}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => click("whatsapp")}
-          className="rounded-full bg-brand px-6 py-3.5 text-center text-lg font-bold text-white"
+          className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-brand px-3 text-sm font-bold text-white"
         >
-          שליחת הודעה בוואטסאפ
+          וואטסאפ
         </a>
       )}
       {callNumber && (
         <a
           href={`tel:${callNumber}`}
           onClick={() => click("phone")}
-          className="rounded-full bg-white px-6 py-3.5 text-center text-lg font-bold ring-1 ring-ink/15"
+          aria-label={`שיחה למספר ${callNumber}`}
+          className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-3 text-sm font-bold ring-1 ring-ink/15"
         >
-          שיחה <bdi dir="ltr">{callNumber.replace(/^(\d{3})(\d+)$/, "$1-$2")}</bdi>
+          שיחה
         </a>
       )}
       {instagram && (
@@ -52,9 +53,9 @@ export function ContactButtons({ chefId, name, whatsapp, phone, instagram, count
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => click("instagram")}
-          className="rounded-full bg-white px-6 py-3.5 text-center text-lg font-bold ring-1 ring-ink/15"
+          className="flex min-h-11 flex-1 items-center justify-center rounded-full bg-white px-3 text-sm font-bold ring-1 ring-ink/15"
         >
-          אינסטגרם <bdi dir="ltr">@{instagram}</bdi>
+          אינסטגרם
         </a>
       )}
     </div>
