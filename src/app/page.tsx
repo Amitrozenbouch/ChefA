@@ -45,7 +45,7 @@ export default async function FeedPage({ searchParams }: Props) {
   if (type) query = query.eq("category", type);
   if (food) query = query.contains("food_tags", [food]);
   const { data, error } = await query;
-  const chefs = (data ?? []) as FeedChef[];
+  const chefs = (data ?? []) as unknown as FeedChef[];
 
   return (
     <>

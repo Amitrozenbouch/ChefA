@@ -5,7 +5,8 @@ import { CATEGORY_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
 import { type PhotoRef, collagePhotos, photoUrl } from "@/lib/photos";
 import type { Chef } from "@/lib/types";
 
-export type FeedChef = Chef & { chef_photos: PhotoRef[] };
+/** A chef as the feed loads it: public columns only (no pending edit), with the approved photos. */
+export type FeedChef = Omit<Chef, "edit" | "edit_status" | "edit_submitted_at"> & { chef_photos: PhotoRef[] };
 
 /**
  * Feed card: the chef's collage (approved photos, in the layout they picked), name, age, category, region and food.
