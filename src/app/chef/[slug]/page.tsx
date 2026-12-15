@@ -1,50 +1,109 @@
+/* eslint-disable @next/next/no-img-element -- storage photos are already resized on upload */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { createClient } from "@/lib/supabase/server";
-import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { ContactButtons, ShareButton } from "@/components/ContactButtons";
+import { PhotoCollage } from "@/components/PhotoCollage";
+import { ProfileViewTracker } from "@/components/Tracking";
 import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
+import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { type PhotoRef, collagePhotos, orderPhotos, photoUrl } from "@/lib/photos";
+import { createClient } from "@/lib/supabase/server";
 import type { Chef } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function getChef(slug: string) {
+const DAY_NAMES = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+const FLEX_LABELS = ["", "תפריט קבוע", "מעט שינויים", "פתוח לשינויים", "גמיש מאוד", "גמיש לגמרי"];
+
+/**
+ * Loads the chef and their photos. Guests get approved chefs only (RLS); the owner may preview their own
+ * profile before approval. On an approved profile only approved photos show, even to the owner.
+ */
+const getChef = cache(async (slug: string) => {
   const supabase = await createClient();
-  const { data } = await supabase.from("chefs").select(PUBLIC_CHEF_COLUMNS).eq("slug", slug).maybeSingle<Chef>();
-  return data;
-}
+  const { data: chef } = await supabase.from("chefs").select(PUBLIC_CHEF_COLUMNS).eq("slug", slug).maybeSingle<Chef>();
+  if (!chef) return null;
+
+  let photosQuery = supabase.from("chef_photos").select("storage_path, kind, position").eq("chef_id", chef.id);
+  if (chef.status === "approved") photosQuery = photosQuery.eq("status", "approved");
+  const { data: photos } = await photosQuery;
+  return { chef, photos: orderPhotos((photos ?? []) as PhotoRef[]) };
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const chef = await getChef(slug);
-  if (!chef) return { title: "Chefa" };
+  const found = await getChef(slug);
+  if (!found) return { title: "Chefa" };
+  const { chef, photos } = found;
+
+  const title = `${chef.display_name} – ${CATEGORY_LABELS[chef.category]} ב-Chefa`;
+  const description =
+    chef.bio?.slice(0, 160) ??
+    [CATEGORY_LABELS[chef.category], optionLabel(chef.region), ...chef.food_tags.slice(0, 3).map(optionLabel)].filter(Boolean).join(" · ");
+  const image = photos[0] ? photoUrl(photos[0].storage_path) : undefined;
+
+  // WhatsApp, Facebook and others read these tags to show the name and main photo when the link is shared.
   return {
-    title: `${chef.display_name} – Chefa`,
-    description: chef.bio ?? `${CATEGORY_LABELS[chef.category]} ב-Chefa`,
+    title,
+    description,
+    alternates: { canonical: `/chef/${chef.slug}` },
+    openGraph: {
+      type: "profile",
+      locale: "he_IL",
+      siteName: "Chefa",
+      title,
+      description,
+      url: `/chef/${chef.slug}`,
+      images: image ? [{ url: image, width: 1200, height: 900, alt: chef.display_name ?? "" }] : undefined,
+    },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
+    robots: chef.status === "approved" ? undefined : { index: false },
   };
 }
 
-/** Chef profile – skeleton for phase 1. Empty sections are never shown (PRODUCT.md §5.5). Full design in phase 4. */
+/** Chef / catering profile. A section the chef didn't fill is never shown (PRODUCT.md §5.5). */
 export default async function ChefProfilePage({ params }: Props) {
   const { slug } = await params;
-  const chef = await getChef(slug);
-  if (!chef) notFound();
+  const found = await getChef(slug);
+  if (!found) notFound();
+  const { chef, photos } = found;
 
+  const live = chef.status === "approved";
+  const catering = chef.category === "catering";
   const age = ageFromBirthDate(chef.birth_date);
   const line = [CATEGORY_LABELS[chef.category], optionLabel(chef.region)].filter(Boolean).join(" · ");
+  const collage = collagePhotos(photos).map((p) => photoUrl(p.storage_path));
+  const meals = chef.food_tags;
+  const guests =
+    chef.guests_min && chef.guests_max
+      ? `${chef.guests_min}–${chef.guests_max} אורחים`
+      : chef.guests_min
+        ? `מ-${chef.guests_min} אורחים`
+        : chef.guests_max
+          ? `עד ${chef.guests_max} אורחים`
+          : null;
 
   return (
     <>
       <AppHeader />
+      {live && <ProfileViewTracker chefId={chef.id} />}
       <main className="mx-auto flex max-w-md flex-col gap-6 px-4 py-5">
-        <div aria-hidden="true" className="aspect-[4/3] rounded-3xl bg-cocoa" />
+        {!live && (
+          <p className="rounded-2xl bg-brand/10 p-3 text-sm font-medium text-ink">
+            תצוגה מקדימה: הפרופיל עוד לא באוויר, ורק את/ה רואה אותו. לחיצות כאן לא נספרות.
+          </p>
+        )}
+
+        <PhotoCollage layout={chef.collage_layout} urls={collage} className="aspect-[4/3] overflow-hidden rounded-3xl" />
 
         <section>
           <h1 className="text-3xl font-extrabold">
             {chef.display_name}
             {age !== null && <span className="ms-2 text-xl font-normal text-ink/60">{age}</span>}
           </h1>
-          <p className="mt-1 text-ink/70">{line}</p>
+          {line && <p className="mt-1 text-ink/70">{line}</p>}
           {chef.kosher && (
             <span className="mt-3 inline-block rounded-full bg-white px-3 py-1 text-sm ring-1 ring-ink/10">
               {KOSHER_LABELS[chef.kosher]}
@@ -52,23 +111,24 @@ export default async function ChefProfilePage({ params }: Props) {
           )}
         </section>
 
+        <ContactButtons
+          chefId={chef.id}
+          name={chef.display_name ?? ""}
+          whatsapp={chef.whatsapp}
+          phone={chef.phone}
+          instagram={chef.instagram}
+          counted={live}
+        />
+
         {chef.bio && (
-          <Section title={chef.category === "catering" ? "קצת עלינו" : "קצת עליי"}>
-            <p className="leading-relaxed">{chef.bio}</p>
+          <Section title={catering ? "קצת עלינו" : "קצת עליי"}>
+            <p className="whitespace-pre-line leading-relaxed">{chef.bio}</p>
           </Section>
         )}
 
-        {chef.guests_min !== null && chef.guests_max !== null && (
-          <Section title="מתאים לאירועים של">
-            <p>
-              {chef.guests_min}–{chef.guests_max} אורחים
-            </p>
-          </Section>
-        )}
-
-        {chef.food_tags.length > 0 && (
-          <Section title="סוגי ארוחות">
-            <Tags ids={chef.food_tags} />
+        {meals.length > 0 && (
+          <Section title={catering ? "מה אנחנו מבשלים" : "מה אני מבשל/ת"}>
+            <Tags ids={meals} />
           </Section>
         )}
 
@@ -78,9 +138,23 @@ export default async function ChefProfilePage({ params }: Props) {
           </Section>
         )}
 
+        {guests && (
+          <Section title="מספר אורחים">
+            <p>{guests}</p>
+          </Section>
+        )}
+
         {chef.catering_services.length > 0 && (
           <Section title="מה אנחנו מביאים איתנו">
             <Tags ids={chef.catering_services} />
+          </Section>
+        )}
+
+        {chef.menu_flexibility && (
+          <Section title="שינויים בתפריט">
+            <p>
+              {FLEX_LABELS[chef.menu_flexibility]} ({chef.menu_flexibility} מתוך 5)
+            </p>
           </Section>
         )}
 
@@ -97,15 +171,36 @@ export default async function ChefProfilePage({ params }: Props) {
           </Section>
         )}
 
-        <p className="rounded-2xl bg-white p-4 text-center text-sm text-ink/70 ring-1 ring-ink/5">
-          כפתורי יצירת קשר, גלריה ויומן זמינות יתווספו בשלב 4.
-        </p>
+        {chef.usual_days.length > 0 && (
+          <Section title="פנוי/ה בדרך כלל בימים">
+            <Tags labels={[...chef.usual_days].sort().map((d) => DAY_NAMES[d])} />
+          </Section>
+        )}
+
+        {photos.length > 0 && (
+          <Section title="תמונות">
+            <ul className="grid grid-cols-2 gap-2">
+              {photos.map((p) => (
+                <li key={p.storage_path} className="overflow-hidden rounded-2xl bg-espresso">
+                  <img
+                    src={photoUrl(p.storage_path)}
+                    alt={p.kind === "menu" ? "התפריט" : `תמונה של ${chef.display_name}`}
+                    loading="lazy"
+                    className={`w-full ${p.kind === "menu" ? "object-contain" : "aspect-square object-cover"}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        <ShareButton chefId={chef.id} name={chef.display_name ?? ""} counted={live} />
       </main>
     </>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-bold">{title}</h2>
@@ -114,12 +209,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Tags({ ids }: { ids: string[] }) {
+function Tags({ ids, labels }: { ids?: string[]; labels?: string[] }) {
+  const items = labels ?? (ids ?? []).map(optionLabel);
   return (
     <ul className="flex flex-wrap gap-2">
-      {ids.map((id) => (
-        <li key={id} className="rounded-full bg-white px-3 py-1 text-sm ring-1 ring-ink/10">
-          {optionLabel(id)}
+      {items.map((label) => (
+        <li key={label} className="rounded-full bg-white px-3 py-1 text-sm ring-1 ring-ink/10">
+          {label}
         </li>
       ))}
     </ul>

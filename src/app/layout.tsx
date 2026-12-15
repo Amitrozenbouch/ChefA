@@ -8,7 +8,13 @@ const heebo = Heebo({
   display: "swap",
 });
 
+/** The site's public address, for absolute links in WhatsApp previews. Set NEXT_PUBLIC_SITE_URL once there is a domain. */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Chefa – שפים פרטיים וקייטרינג",
   description: "מוצאים שף פרטי או קייטרינג לאירוע הבא, ופונים אליו ישירות.",
 };
