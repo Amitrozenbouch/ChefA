@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORY_LABELS } from "@/lib/options";
 import type { ChefCategory, ListingStatus } from "@/lib/types";
+import { deleteDemoChefs } from "./actions";
 import { requireAdmin } from "./guard";
 
 export const metadata: Metadata = { title: "אדמין – Chefa", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ done?: string }> };
+type Props = { searchParams: Promise<{ done?: string; demo?: string }> };
 
 type Row = {
   id: string;
@@ -23,7 +24,7 @@ const date = (iso: string | null) => (iso ? new Date(iso).toLocaleString("he-IL"
 
 /** Admin queue (desktop first): new profiles and edits of approved profiles, oldest first. */
 export default async function AdminPage({ searchParams }: Props) {
-  const { done } = await searchParams;
+  const { done, demo } = await searchParams;
   const { supabase } = await requireAdmin();
 
   const { data } = await supabase
@@ -44,6 +45,8 @@ export default async function AdminPage({ searchParams }: Props) {
     .select("id", { count: "exact", head: true })
     .eq("status", "approved")
     .eq("is_demo", false);
+
+  const { count: demoCount } = await supabase.from("chefs").select("id", { count: "exact", head: true }).eq("is_demo", true);
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-8">
@@ -80,6 +83,27 @@ export default async function AdminPage({ searchParams }: Props) {
       {waiting.length > 0 && (
         <Queue title="מחכים לתיקון מצד השף" rows={waiting} when={() => ""} empty="" />
       )}
+
+      <section className="flex flex-col gap-3 rounded-2xl bg-white p-5 ring-1 ring-ink/5">
+        <h2 className="text-xl font-bold">שפי דוגמה</h2>
+        {demo === "deleted" && <p role="status">שפי הדוגמה נמחקו.</p>}
+        {demo === "confirm" && <p role="alert" className="text-brand">כדי למחוק, כתבו בשדה את המילה מחיקה.</p>}
+        {demo === "failed" && <p role="alert" className="text-brand">המחיקה לא הצליחה.</p>}
+        {(demoCount ?? 0) > 0 ? (
+          <form action={deleteDemoChefs} className="flex flex-wrap items-end gap-3">
+            <p className="w-full text-sm text-ink/70">
+              באתר יש {demoCount} שפי דוגמה. מוחקים אותם ביום ההשקה. המחיקה סופית.
+            </p>
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+              כדי לאשר, כתבו: מחיקה
+              <input name="confirm" autoComplete="off" required className="rounded-xl border border-ink/15 px-3 py-2 font-normal" />
+            </label>
+            <button className="rounded-xl bg-espresso px-4 py-2 font-semibold text-cream">מחיקת שפי הדוגמה</button>
+          </form>
+        ) : (
+          <p className="text-sm text-ink/70">אין שפי דוגמה באתר.</p>
+        )}
+      </section>
     </main>
   );
 }

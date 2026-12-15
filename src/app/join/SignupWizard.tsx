@@ -265,6 +265,19 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
             {error}
           </p>
         )}
+        {step === LAST_STEP && (
+          <p className="text-center text-xs text-ink/60">
+            בשליחה את/ה מאשר/ת את{" "}
+            <Link href="/terms" target="_blank" className="underline">
+              תנאי השימוש
+            </Link>{" "}
+            ואת{" "}
+            <Link href="/privacy" target="_blank" className="underline">
+              מדיניות הפרטיות
+            </Link>
+            .
+          </p>
+        )}
         <div className="flex gap-2.5">
           {step > 1 && (
             <button

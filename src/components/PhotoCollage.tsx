@@ -1,4 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- storage photos are already resized on upload */
+/* eslint-disable @next/next/no-img-element -- local previews (blob: URLs) can't go through next/image */
+import Image from "next/image";
 import type { CollageLayout } from "@/lib/types";
 
 /** How many photos each collage layout shows. The first photos of the chef's list fill it, in order. */
@@ -21,24 +22,41 @@ export function PhotoCollage({
   layout,
   urls,
   className = "",
+  label,
 }: {
   layout: CollageLayout;
   urls: string[];
   className?: string;
+  /** Text for screen readers, e.g. "תמונות של נועה". Without it the collage is treated as decoration. */
+  label?: string;
 }) {
   const cells = Array.from({ length: COLLAGE_SIZE[layout] }, (_, i) => urls[i] ?? null);
   return (
-    <div aria-hidden="true" className={`grid gap-0.5 ${GRID[layout]} ${className}`}>
-      {cells.map((url, i) => (
+    <div
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+      className={`grid gap-0.5 ${GRID[layout]} ${className}`}
+    >
+      {cells.map((url, i) => {
+        const big = layout === "big3" && i === 0;
+        return (
         <div
           key={i}
           className={`min-h-0 overflow-hidden ${i % 2 ? "bg-cocoa" : "bg-espresso"} ${
             layout === "big3" && i === 0 ? "col-span-2 row-span-2" : ""
           }`}
         >
-          {url && <img src={url} alt="" className="size-full object-cover" />}
+          {url &&
+            (url.startsWith("https://") ? (
+              // Stored photos: resized by Next.js to the size the phone actually shows.
+              <div className="relative size-full">
+                <Image src={url} alt="" fill sizes={big ? "(max-width: 640px) 70vw, 420px" : "(max-width: 640px) 50vw, 300px"} className="object-cover" />
+              </div>
+            ) : (
+              <img src={url} alt="" className="size-full object-cover" />
+            ))}
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

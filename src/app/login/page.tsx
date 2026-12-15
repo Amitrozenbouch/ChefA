@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { getCurrentUser } from "@/lib/auth";
@@ -32,6 +33,17 @@ export default async function LoginPage({ searchParams }: Props) {
         )}
         <GoogleLoginButton next={destination} />
         <p className="text-sm text-ink/60">כניסה עם מספר טלפון תתווסף בקרוב.</p>
+        <p className="text-xs text-ink/60">
+          בכניסה את/ה מאשר/ת את{" "}
+          <Link href="/terms" className="underline">
+            תנאי השימוש
+          </Link>{" "}
+          ואת{" "}
+          <Link href="/privacy" className="underline">
+            מדיניות הפרטיות
+          </Link>
+          .
+        </p>
       </main>
     </>
   );

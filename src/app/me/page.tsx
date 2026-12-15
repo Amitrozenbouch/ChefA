@@ -5,10 +5,17 @@ import { OwnDeviceMarker } from "@/components/Tracking";
 import { getCurrentUser } from "@/lib/auth";
 import { STATUS_LABELS } from "@/lib/options";
 import type { ListingStatus } from "@/lib/types";
-import { setMessagingConsent, signOut } from "./actions";
+import { deleteMyAccount, setMessagingConsent, signOut } from "./actions";
+
+const DELETE_ERRORS: Record<string, string> = {
+  confirm: "כדי למחוק, כתבו בשדה את המילה מחיקה.",
+  admin: "חשבון אדמין לא נמחק מכאן.",
+  failed: "המחיקה לא הצליחה. נסו שוב בעוד רגע.",
+};
 
 /** Personal area: the chef's profile status, editing, and their stats. */
-export default async function MePage() {
+export default async function MePage({ searchParams }: { searchParams: Promise<{ delete?: string }> }) {
+  const { delete: deleteError } = await searchParams;
   const { supabase, user, profile } = await getCurrentUser();
   if (!user) redirect("/login?next=/me");
 
@@ -117,6 +124,28 @@ export default async function MePage() {
             יציאה
           </button>
         </form>
+
+        <details id="delete" open={!!deleteError} className="rounded-3xl bg-white p-5 ring-1 ring-ink/5">
+          <summary className="cursor-pointer text-sm font-semibold text-ink/70">מחיקת החשבון</summary>
+          <form action={deleteMyAccount} className="mt-3 flex flex-col gap-3">
+            <p className="text-sm text-ink/80">
+              המחיקה סופית ואי אפשר לבטל אותה. יימחקו החשבון{chef ? ", הפרופיל שלך, התמונות, הסטטיסטיקה" : ""}, המועדפים
+              והעדפות הטעם.
+            </p>
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+              כדי לאשר, כתבו: מחיקה
+              <input name="confirm" autoComplete="off" required className="rounded-xl border border-ink/15 px-3 py-2 font-normal" />
+            </label>
+            {deleteError && (
+              <p role="alert" className="text-sm font-medium text-brand">
+                {DELETE_ERRORS[deleteError] ?? DELETE_ERRORS.failed}
+              </p>
+            )}
+            <button type="submit" className="min-h-11 rounded-full bg-espresso font-semibold text-cream">
+              מחיקת החשבון לצמיתות
+            </button>
+          </form>
+        </details>
       </main>
     </>
   );

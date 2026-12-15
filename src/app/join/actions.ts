@@ -151,7 +151,7 @@ export async function submitChefForReview(draft: ChefDraft): Promise<SubmitResul
   const saved = await saveChefDraft(draft);
   if (!saved.ok) return saved;
 
-  const { supabase } = await getCurrentUser();
+  const { supabase, user } = await getCurrentUser();
   const { count } = await supabase
     .from("chef_photos")
     .select("id", { count: "exact", head: true })
@@ -172,6 +172,9 @@ export async function submitChefForReview(draft: ChefDraft): Promise<SubmitResul
     if (error.message.includes("missing")) return fail("חסרים פרטי חובה. עברו על השלבים ונסו שוב.");
     return fail("השליחה נכשלה. נסו שוב בעוד רגע.");
   }
+
+  // Submitting means accepting the terms and the privacy policy (the text above the button says so).
+  await supabase.from("profiles").update({ terms_accepted_at: new Date().toISOString() }).eq("id", user!.id);
 
   revalidatePath("/join");
   revalidatePath("/me");

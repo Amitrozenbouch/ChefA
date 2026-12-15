@@ -54,3 +54,13 @@ export async function sendTestMessage(formData: FormData) {
   revalidatePath("/admin/messages");
   redirect(`/admin/messages?test=${error ? (error.message.includes("bad phone") ? "phone" : "failed") : "sent"}`);
 }
+
+/** Launch day: delete every demo chef (and, through the DB, their photos rows, stats and favorites). */
+export async function deleteDemoChefs(formData: FormData) {
+  const { supabase } = await requireAdmin("/admin");
+  if (String(formData.get("confirm") ?? "").trim() !== "מחיקה") redirect("/admin?demo=confirm");
+  const { error } = await supabase.rpc("admin_delete_demo_chefs");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect(`/admin?demo=${error ? "failed" : "deleted"}`);
+}

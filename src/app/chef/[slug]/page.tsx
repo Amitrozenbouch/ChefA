@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- storage photos are already resized on upload */
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
@@ -102,7 +103,12 @@ export default async function ChefProfilePage({ params }: Props) {
           </p>
         )}
 
-        <PhotoCollage layout={chef.collage_layout} urls={collage} className="aspect-[4/3] overflow-hidden rounded-3xl" />
+        <PhotoCollage
+          layout={chef.collage_layout}
+          urls={collage}
+          label={`תמונות של ${chef.display_name}`}
+          className="aspect-[4/3] overflow-hidden rounded-3xl"
+        />
 
         <section>
           <h1 className="text-3xl font-extrabold">
@@ -188,12 +194,19 @@ export default async function ChefProfilePage({ params }: Props) {
             <ul className="grid grid-cols-2 gap-2">
               {photos.map((p) => (
                 <li key={p.storage_path} className="overflow-hidden rounded-2xl bg-espresso">
-                  <img
-                    src={photoUrl(p.storage_path)}
-                    alt={p.kind === "menu" ? "התפריט" : `תמונה של ${chef.display_name}`}
-                    loading="lazy"
-                    className={`w-full ${p.kind === "menu" ? "object-contain" : "aspect-square object-cover"}`}
-                  />
+                  {p.kind === "menu" ? (
+                    <img src={photoUrl(p.storage_path)} alt="התפריט" loading="lazy" className="w-full object-contain" />
+                  ) : (
+                    <div className="relative aspect-square">
+                      <Image
+                        src={photoUrl(p.storage_path)}
+                        alt={`תמונה של ${chef.display_name}`}
+                        fill
+                        sizes="(max-width: 640px) 50vw, 360px"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
