@@ -9,6 +9,7 @@
 | מסכים | Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 |
 | נתונים, כניסה, קבצים | Supabase (Postgres + RLS, Auth, Storage) – פרויקט `chefa`, ref `skbcuoazqarovjiprxxs`, אזור `eu-central-1` (פרנקפורט) |
 | אירוח | Vercel – פרויקט `chef-a` (אזור השרת fra1, ליד Supabase), מחובר ל-`Amitrozenbouch/ChefA`, כל push ל-`main` עולה לאוויר |
+| כניסה עם גוגל | Google Cloud – פרויקט `chefa-517810`, לקוח OAuth "Chefa Web (Supabase)". אדמין: rozenbouch16@gmail.com |
 | שרת | Server Actions / Route Handlers ב-Next.js; Supabase Edge Functions ו-Cron להודעות ומשימות מתוזמנות |
 
 ## מבנה התיקיות
