@@ -42,6 +42,12 @@ export interface Chef {
   guests_max: number | null;
   catering_services: string[];
   status: ListingStatus;
+  submitted_at: string | null;
+  approved_at: string | null;
+  /** Changes to an approved profile, waiting for review. The live columns above stay up meanwhile. */
+  edit: Partial<Chef> | null;
+  edit_status: ListingStatus | null;
+  edit_submitted_at: string | null;
   is_demo: boolean;
 }
 
@@ -52,4 +58,15 @@ export interface ChefPhoto {
   kind: PhotoKind;
   position: number;
   status: ListingStatus;
+}
+
+export type ReviewDecision = "approved" | "changes_requested";
+
+export interface ChefReview {
+  id: string;
+  chef_id: string;
+  photo_id: string | null;
+  decision: ReviewDecision;
+  notes: string | null;
+  created_at: string;
 }

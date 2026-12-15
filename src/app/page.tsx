@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { ChefCard } from "@/components/ChefCard";
 import { createClient } from "@/lib/supabase/server";
+import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
 import type { Chef } from "@/lib/types";
 
 /** Feed – skeleton for phase 1: lists approved chefs from the database. The real feed is phase 4. */
@@ -9,7 +10,7 @@ export default async function FeedPage() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("chefs")
-    .select("*")
+    .select(PUBLIC_CHEF_COLUMNS)
     .eq("status", "approved")
     .order("approved_at", { ascending: false })
     .limit(20);

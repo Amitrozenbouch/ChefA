@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
 import type { Chef } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
 async function getChef(slug: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("chefs").select("*").eq("slug", slug).maybeSingle<Chef>();
+  const { data } = await supabase.from("chefs").select(PUBLIC_CHEF_COLUMNS).eq("slug", slug).maybeSingle<Chef>();
   return data;
 }
 

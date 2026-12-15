@@ -20,11 +20,14 @@ type Props = {
   initialChefId: string | null;
   initialPhotos: WizardPhoto[];
   initialStep: number;
-  resubmit: boolean;
+  /** new = first signup · resubmit = the admin asked for changes · edit = changing an approved, live profile */
+  mode: "new" | "resubmit" | "edit";
+  /** The admin's notes from the last review, when changes were requested. */
+  notes: string[];
 };
 
 /** The chef signup flow: 6 steps, a preview, and a "sent" screen. Saves a draft on every "continue". */
-export function SignupWizard({ userId, initialDraft, initialChefId, initialPhotos, initialStep, resubmit }: Props) {
+export function SignupWizard({ userId, initialDraft, initialChefId, initialPhotos, initialStep, mode, notes }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [step, setStep] = useState(initialStep);
   const [draft, setDraft] = useState(initialDraft);
@@ -156,8 +159,20 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
     }
 
     if (replaced) {
-      if (replacedOk) await removePhoto(replaced);
-      else setPhotos((ps) => [...ps, replaced]);
+      if (!replacedOk) {
+        setPhotos((ps) => [...ps, replaced]);
+      } else if (mode === "edit" && replaced.live && kind === "main") {
+        // The live profile keeps showing the old main photo until the new one is approved: move it into the gallery.
+        const demoted = { ...replaced, kind: "gallery" as PhotoKind, position: -1 };
+        setPhotos((ps) => [...ps, demoted]);
+        const { error: demoteError } = await supabase
+          .from("chef_photos")
+          .update({ kind: "gallery", position: -1 })
+          .eq("id", replaced.id);
+        if (demoteError) setError("לא הצלחנו לשמור את התמונה הקודמת בגלריה.");
+      } else {
+        await removePhoto(replaced);
+      }
     }
   };
 
@@ -178,7 +193,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
   };
 
   /* ── screens ── */
-  if (done) return <SentScreen />;
+  if (done) return <SentScreen edit={mode === "edit"} />;
 
   const catering = draft.category === "catering";
   const stepProps = { draft, set };
@@ -187,9 +202,11 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
       ? "שולח…"
       : "שומר…"
     : step === LAST_STEP
-      ? resubmit
-        ? "שליחה מחדש לאישור"
-        : "שליחה לאישור"
+      ? mode === "edit"
+        ? "שליחת השינויים לאישור"
+        : mode === "resubmit"
+          ? "שליחה מחדש לאישור"
+          : "שליחה לאישור"
       : step === 6
         ? "לתצוגה מקדימה"
         : "המשך";
@@ -213,10 +230,22 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
         >
           <div className="h-1 rounded-full bg-brand transition-[width]" style={{ width: `${Math.round((step / LAST_STEP) * 100)}%` }} />
         </div>
-        {resubmit && step === 1 && (
-          <p className="rounded-xl bg-brand/10 p-3 text-sm text-ink">
-            הצוות ביקש כמה תיקונים בפרופיל. עברו על הפרטים, תקנו ושלחו שוב.
-          </p>
+        {(step === 1 || step === LAST_STEP) && (notes.length > 0 || mode !== "new") && (
+          <div className="flex flex-col gap-1.5 rounded-xl bg-brand/10 p-3 text-sm text-ink">
+            {mode === "edit" && (
+              <p>השינויים יעלו לאוויר רק אחרי אישור של הצוות. עד אז הפרופיל הנוכחי נשאר כמו שהוא.</p>
+            )}
+            {notes.length > 0 && (
+              <>
+                <p className="font-bold">הצוות ביקש לתקן:</p>
+                <ul className="list-disc ps-5">
+                  {notes.map((n, i) => (
+                    <li key={i}>{n}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         )}
       </header>
 
@@ -261,7 +290,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
   );
 }
 
-export function SentScreen() {
+export function SentScreen({ edit = false }: { edit?: boolean }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-4 bg-white px-6 text-center">
       <div className="flex size-18 items-center justify-center rounded-full bg-brand/10">
@@ -269,9 +298,11 @@ export function SentScreen() {
           <path d="M5 12l5 5 9-10" />
         </svg>
       </div>
-      <h1 className="text-[26px] font-extrabold">הפרופיל נשלח לאישור</h1>
+      <h1 className="text-[26px] font-extrabold">{edit ? "השינויים נשלחו לאישור" : "הפרופיל נשלח לאישור"}</h1>
       <p className="max-w-[300px] text-[15px] leading-relaxed text-ink/70">
-        הצוות שלנו יעבור על הפרטים והתמונות. אם משהו צריך תיקון, תקבל הערות מה לשנות. ברגע שהפרופיל יאושר, הוא יעלה לפיד.
+        {edit
+          ? "הצוות שלנו יעבור על השינויים. עד שיאושרו, הפרופיל הנוכחי נשאר באוויר כמו שהוא."
+          : "הצוות שלנו יעבור על הפרטים והתמונות. אם משהו צריך תיקון, תקבל הערות מה לשנות. ברגע שהפרופיל יאושר, הוא יעלה לפיד."}
       </p>
       <Link href="/me" className="mt-2 py-3 text-[15px] font-bold text-brand">
         לאזור האישי

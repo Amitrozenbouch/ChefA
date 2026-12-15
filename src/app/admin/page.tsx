@@ -1,62 +1,116 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
-import { CATEGORY_LABELS, STATUS_LABELS } from "@/lib/options";
+import Link from "next/link";
+import { CATEGORY_LABELS } from "@/lib/options";
 import type { ChefCategory, ListingStatus } from "@/lib/types";
+import { requireAdmin } from "./guard";
 
 export const metadata: Metadata = { title: "אדמין – Chefa", robots: { index: false } };
 
-type QueueRow = {
+type Props = { searchParams: Promise<{ done?: string }> };
+
+type Row = {
   id: string;
   display_name: string | null;
   category: ChefCategory;
   status: ListingStatus;
+  edit_status: ListingStatus | null;
   submitted_at: string | null;
+  edit_submitted_at: string | null;
+  edit: { display_name?: string } | null;
 };
 
-/** Admin – skeleton (desktop first). Approve / send notes arrives in phase 3. */
-export default async function AdminPage() {
-  const { supabase, user, profile } = await getCurrentUser();
-  if (!user) redirect("/login?next=/admin");
-  if (profile?.role !== "admin") redirect("/");
+const date = (iso: string | null) => (iso ? new Date(iso).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" }) : "");
+
+/** Admin queue (desktop first): new profiles and edits of approved profiles, oldest first. */
+export default async function AdminPage({ searchParams }: Props) {
+  const { done } = await searchParams;
+  const { supabase } = await requireAdmin();
 
   const { data } = await supabase
     .from("chefs")
-    .select("id, display_name, category, status, submitted_at")
-    .eq("status", "pending")
-    .order("submitted_at", { ascending: true });
+    .select("id, display_name, category, status, edit_status, submitted_at, edit_submitted_at, edit")
+    .or("status.eq.pending,edit_status.eq.pending,status.eq.changes_requested,edit_status.eq.changes_requested")
+    .eq("is_demo", false);
+  const rows = (data ?? []) as Row[];
 
-  const queue = (data ?? []) as QueueRow[];
+  const newOnes = rows.filter((r) => r.status === "pending").sort((a, b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? ""));
+  const edits = rows
+    .filter((r) => r.edit_status === "pending")
+    .sort((a, b) => (a.edit_submitted_at ?? "").localeCompare(b.edit_submitted_at ?? ""));
+  const waiting = rows.filter((r) => r.status === "changes_requested" || r.edit_status === "changes_requested");
+
+  const { count: approvedCount } = await supabase
+    .from("chefs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "approved")
+    .eq("is_demo", false);
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
-      <h1 className="text-3xl font-extrabold">תור אישורים</h1>
-      {queue.length === 0 ? (
-        <p className="rounded-2xl bg-white p-6 text-ink/70 ring-1 ring-ink/5">אין פרופילים שממתינים לאישור.</p>
+    <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-8">
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-extrabold">תור אישורים</h1>
+        <Link href="/me" className="text-sm font-semibold text-brand">
+          לאזור האישי
+        </Link>
+      </div>
+
+      {done && (
+        <p role="status" className="rounded-2xl bg-white p-4 ring-1 ring-ink/10">
+          {done === "approved" ? "הפרופיל אושר ועלה לאוויר." : "ההערות נשלחו לשף."}
+        </p>
+      )}
+
+      <p className="text-ink/70">
+        {newOnes.length} פרופילים חדשים · {edits.length} עריכות · {waiting.length} מחכים לתיקון מצד השף · {approvedCount ?? 0} שפים
+        מאושרים
+      </p>
+
+      <Queue title="פרופילים חדשים" rows={newOnes} when={(r) => date(r.submitted_at)} empty="אין פרופילים חדשים שממתינים." />
+      <Queue
+        title="עריכות לפרופילים מאושרים"
+        rows={edits}
+        when={(r) => date(r.edit_submitted_at)}
+        empty="אין עריכות שממתינות."
+      />
+      {waiting.length > 0 && (
+        <Queue title="מחכים לתיקון מצד השף" rows={waiting} when={() => ""} empty="" />
+      )}
+    </main>
+  );
+}
+
+function Queue({ title, rows, when, empty }: { title: string; rows: Row[]; when: (r: Row) => string; empty: string }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-xl font-bold">{title}</h2>
+      {rows.length === 0 ? (
+        <p className="rounded-2xl bg-white p-5 text-ink/70 ring-1 ring-ink/5">{empty}</p>
       ) : (
-        <table className="w-full overflow-hidden rounded-2xl bg-white text-start ring-1 ring-ink/5">
+        <table className="w-full overflow-hidden rounded-2xl bg-white ring-1 ring-ink/5">
           <thead className="bg-ink/5">
             <tr>
               <th className="p-3 text-start">שם</th>
               <th className="p-3 text-start">סוג</th>
-              <th className="p-3 text-start">סטטוס</th>
               <th className="p-3 text-start">נשלח</th>
+              <th className="p-3" />
             </tr>
           </thead>
           <tbody>
-            {queue.map((row) => (
-              <tr key={row.id} className="border-t border-ink/5">
-                <td className="p-3">{row.display_name}</td>
-                <td className="p-3">{CATEGORY_LABELS[row.category]}</td>
-                <td className="p-3">{STATUS_LABELS[row.status]}</td>
-                <td className="p-3">
-                  {row.submitted_at ? new Date(row.submitted_at).toLocaleDateString("he-IL") : ""}
+            {rows.map((r) => (
+              <tr key={r.id} className="border-t border-ink/5">
+                <td className="p-3">{r.edit?.display_name ?? r.display_name ?? "ללא שם"}</td>
+                <td className="p-3">{CATEGORY_LABELS[r.category]}</td>
+                <td className="p-3">{when(r)}</td>
+                <td className="p-3 text-end">
+                  <Link href={`/admin/chefs/${r.id}`} className="font-semibold text-brand">
+                    לבדיקה
+                  </Link>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-    </main>
+    </section>
   );
 }

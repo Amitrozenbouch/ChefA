@@ -1,0 +1,47 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "./guard";
+
+/** Approve a new profile (or an edit of an approved one), or send it back with notes. */
+export async function reviewChef(formData: FormData) {
+  const chefId = String(formData.get("chef_id") ?? "");
+  const decision = formData.get("decision") === "approved" ? "approved" : "changes_requested";
+  const notes = String(formData.get("notes") ?? "").trim();
+  const back = `/admin/chefs/${chefId}`;
+
+  const { supabase } = await requireAdmin(back);
+  if (decision === "changes_requested" && !notes) redirect(`${back}?error=notes`);
+
+  const { error } = await supabase.rpc("admin_review_chef", {
+    p_chef_id: chefId,
+    p_decision: decision,
+    p_notes: notes || null,
+  });
+  if (error) redirect(`${back}?error=${error.message.includes("nothing to review") ? "stale" : "failed"}`);
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect(`/admin?done=${decision}`);
+}
+
+/** Flag one photo for the chef to replace, or take the flag back. */
+export async function setPhotoFlag(formData: FormData) {
+  const chefId = String(formData.get("chef_id") ?? "");
+  const photoId = String(formData.get("photo_id") ?? "");
+  const flag = formData.get("flag") === "1";
+  const notes = String(formData.get("notes") ?? "").trim();
+  const back = `/admin/chefs/${chefId}`;
+
+  const { supabase } = await requireAdmin(back);
+  const { error } = await supabase.rpc("admin_set_photo_flag", {
+    p_photo_id: photoId,
+    p_flag: flag,
+    p_notes: notes || null,
+  });
+  if (error) redirect(`${back}?error=failed`);
+
+  revalidatePath(back);
+  redirect(back);
+}

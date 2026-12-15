@@ -8,6 +8,7 @@ import type { ListingStatus } from "@/lib/types";
 import { type ChefDraft, normalizeInstagram, normalizePhone, validateStep } from "./draft";
 
 type Failure = { ok: false; error: string };
+type OwnChef = { id: string; slug: string | null; status: ListingStatus; edit_status: ListingStatus | null };
 export type SaveResult = { ok: true; chefId: string; slug: string | null } | Failure;
 export type SubmitResult = { ok: true } | Failure;
 
@@ -95,17 +96,19 @@ export async function saveChefDraft(draft: ChefDraft): Promise<SaveResult> {
   const readOwn = () =>
     supabase
       .from("chefs")
-      .select("id, slug, status")
+      .select("id, slug, status, edit_status")
       .eq("owner_id", user.id)
-      .maybeSingle<{ id: string; slug: string | null; status: ListingStatus }>();
+      .maybeSingle<OwnChef>();
 
   const { data: existing, error: readError } = await readOwn();
   if (readError) return fail("לא הצלחנו לשמור. נסו שוב בעוד רגע.");
 
-  const update = async (chef: { id: string; slug: string | null; status: ListingStatus }): Promise<SaveResult> => {
-    if (chef.status === "pending") return fail("הפרופיל כבר נשלח לאישור. אפשר יהיה לערוך אותו אחרי שהצוות יעבור עליו.");
-    if (chef.status === "approved") return fail("הפרופיל כבר מאושר. עריכה של פרופיל מאושר תתאפשר בקרוב.");
-    const { error } = await supabase.from("chefs").update(cleaned.row).eq("id", chef.id);
+  const update = async (chef: OwnChef): Promise<SaveResult> => {
+    if (chef.status === "pending" || chef.edit_status === "pending")
+      return fail("הפרופיל נשלח לאישור. אפשר יהיה לערוך אותו שוב אחרי שהצוות יעבור עליו.");
+    // An approved profile stays live as it is; the changes wait in `edit` until an admin approves them.
+    const patch = chef.status === "approved" ? { edit: cleaned.row } : cleaned.row;
+    const { error } = await supabase.from("chefs").update(patch).eq("id", chef.id);
     if (error) return fail("לא הצלחנו לשמור. נסו שוב בעוד רגע.");
     return { ok: true, chefId: chef.id, slug: chef.slug };
   };
@@ -152,7 +155,9 @@ export async function submitChefForReview(draft: ChefDraft): Promise<SubmitResul
     if (problem) return fail(problem);
   }
 
-  const { error } = await supabase.rpc("submit_chef_for_review", { p_chef_id: saved.chefId });
+  const { data: own } = await supabase.from("chefs").select("status").eq("id", saved.chefId).single<{ status: ListingStatus }>();
+  const fn = own?.status === "approved" ? "submit_chef_edit" : "submit_chef_for_review";
+  const { error } = await supabase.rpc(fn, { p_chef_id: saved.chefId });
   if (error) {
     if (error.message.includes("already submitted")) return fail("הפרופיל כבר נשלח לאישור.");
     if (error.message.includes("missing")) return fail("חסרים פרטי חובה. עברו על השלבים ונסו שוב.");

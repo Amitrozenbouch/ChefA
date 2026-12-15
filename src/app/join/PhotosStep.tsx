@@ -13,6 +13,10 @@ export interface WizardPhoto {
   position: number;
   url: string;
   uploading?: boolean;
+  /** The admin flagged this photo; the chef should replace or remove it. */
+  flagged?: boolean;
+  /** Already approved and shown on the live profile. */
+  live?: boolean;
 }
 
 type Props = {
@@ -50,6 +54,11 @@ export function PhotosStep({ photos, catering, onFiles, onRemove }: Props) {
       {main ? (
         <div className="relative h-72 overflow-hidden rounded-[20px] bg-espresso">
           {main.url && <img src={main.url} alt="התמונה הראשית" className="size-full object-cover" />}
+          {main.flagged && (
+            <span className="absolute inset-x-0 top-0 bg-brand py-1 text-center text-sm font-bold text-white">
+              הצוות ביקש להחליף את התמונה הזו
+            </span>
+          )}
           {main.uploading && <Uploading />}
           {!main.uploading && (
             <div className="absolute inset-x-0 bottom-0 flex justify-end gap-2 bg-linear-to-t from-ink/70 to-ink/0 p-3 pt-8">
@@ -187,6 +196,9 @@ function Thumb({ photo, label, onRemove }: { photo: WizardPhoto; label: string; 
   return (
     <div className="relative aspect-square overflow-hidden rounded-xl bg-espresso">
       {photo.url && <img src={photo.url} alt={label} className="size-full object-cover" />}
+      {photo.flagged && (
+        <span className="absolute inset-x-0 bottom-0 bg-brand py-0.5 text-center text-xs font-bold text-white">לתיקון</span>
+      )}
       {photo.uploading ? (
         <Uploading />
       ) : (

@@ -13,9 +13,16 @@ export default async function MePage() {
 
   const { data: chef } = await supabase
     .from("chefs")
-    .select("id, display_name, slug, status")
+    .select("id, display_name, slug, status, edit, edit_status")
     .eq("owner_id", user.id)
-    .maybeSingle<{ id: string; display_name: string | null; slug: string | null; status: ListingStatus }>();
+    .maybeSingle<{
+      id: string;
+      display_name: string | null;
+      slug: string | null;
+      status: ListingStatus;
+      edit: object | null;
+      edit_status: ListingStatus | null;
+    }>();
 
   const name = profile?.full_name ?? user.email ?? "";
 
@@ -31,9 +38,18 @@ export default async function MePage() {
             <div className="mt-3 flex flex-col gap-2">
               <p>{chef.display_name ?? "פרופיל ללא שם"}</p>
               <p className="text-sm text-ink/70">סטטוס: {STATUS_LABELS[chef.status]}</p>
+              {chef.edit_status === "pending" && <p className="text-sm text-ink/70">יש שינויים שממתינים לאישור.</p>}
+              {chef.edit_status === "changes_requested" && (
+                <p className="text-sm font-medium text-brand">הצוות ביקש תיקונים בשינויים ששלחת.</p>
+              )}
               {(chef.status === "draft" || chef.status === "changes_requested") && (
                 <Link href="/join" className="mt-1 rounded-full bg-brand px-6 py-3 text-center font-semibold text-white">
                   {chef.status === "draft" ? "המשך בניית הפרופיל" : "תיקון ושליחה מחדש"}
+                </Link>
+              )}
+              {chef.status === "approved" && chef.edit_status !== "pending" && (
+                <Link href="/join?edit=1" className="rounded-full px-6 py-3 text-center font-semibold ring-1 ring-ink/15">
+                  {chef.edit ? "המשך עריכת הפרופיל" : "עריכת הפרופיל"}
                 </Link>
               )}
               {chef.status === "approved" && chef.slug && (
