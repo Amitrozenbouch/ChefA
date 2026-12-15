@@ -45,3 +45,12 @@ export async function setPhotoFlag(formData: FormData) {
   revalidatePath(back);
   redirect(back);
 }
+
+/** Send a connection test (WhatsApp, or SMS if WhatsApp isn't connected) to the number typed in /admin/messages. */
+export async function sendTestMessage(formData: FormData) {
+  const phone = String(formData.get("phone") ?? "").trim();
+  const { supabase } = await requireAdmin("/admin/messages");
+  const { error } = await supabase.rpc("admin_send_test_message", { p_phone: phone });
+  revalidatePath("/admin/messages");
+  redirect(`/admin/messages?test=${error ? (error.message.includes("bad phone") ? "phone" : "failed") : "sent"}`);
+}
