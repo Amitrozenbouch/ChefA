@@ -6,7 +6,7 @@ import { STATUS_LABELS } from "@/lib/options";
 import type { ListingStatus } from "@/lib/types";
 import { signOut } from "./actions";
 
-/** Personal area. Chef tools (admin notes, stats) arrive in phases 3–5. */
+/** Personal area: the chef's profile status, editing, and their stats. */
 export default async function MePage() {
   const { supabase, user, profile } = await getCurrentUser();
   if (!user) redirect("/login?next=/me");
@@ -50,6 +50,11 @@ export default async function MePage() {
               {chef.status === "approved" && chef.edit_status !== "pending" && (
                 <Link href="/join?edit=1" className="rounded-full px-6 py-3 text-center font-semibold ring-1 ring-ink/15">
                   {chef.edit ? "המשך עריכת הפרופיל" : "עריכת הפרופיל"}
+                </Link>
+              )}
+              {chef.status === "approved" && (
+                <Link href="/me/stats" className="rounded-full bg-brand px-6 py-3 text-center font-semibold text-white">
+                  החשיפה שלך: צפיות ופניות
                 </Link>
               )}
               {chef.status === "approved" && chef.slug && (

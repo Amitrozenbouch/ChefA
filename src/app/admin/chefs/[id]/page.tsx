@@ -62,6 +62,11 @@ export default async function AdminChefPage({ params, searchParams }: Props) {
             </>
           ) : null}
         </p>
+        {chef.status === "approved" && (
+          <Link href={`/me/stats?chef=${chef.id}`} className="text-sm font-semibold text-brand">
+            לנתוני החשיפה של השף
+          </Link>
+        )}
       </header>
 
       {error && ERRORS[error] && (
