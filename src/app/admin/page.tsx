@@ -49,9 +49,14 @@ export default async function AdminPage({ searchParams }: Props) {
     <main className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-extrabold">תור אישורים</h1>
-        <Link href="/me" className="text-sm font-semibold text-brand">
-          לאזור האישי
-        </Link>
+        <div className="flex gap-4">
+          <Link href="/admin/messages" className="text-sm font-semibold text-brand">
+            הודעות מערכת
+          </Link>
+          <Link href="/me" className="text-sm font-semibold text-brand">
+            לאזור האישי
+          </Link>
+        </div>
       </div>
 
       {done && (

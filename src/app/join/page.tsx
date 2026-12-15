@@ -67,7 +67,13 @@ export default async function JoinPage({ searchParams }: Props) {
   }
 
   const mode = chef?.status === "approved" ? "edit" : chef?.status === "changes_requested" ? "resubmit" : "new";
-  const draft = draftFromChef(chef ? withEdit(chef) : null, profile?.full_name ?? "");
+  const { data: consent } = await supabase
+    .from("profiles")
+    .select("messaging_consent_at")
+    .eq("id", user.id)
+    .maybeSingle<{ messaging_consent_at: string | null }>();
+  // New chefs start with the box ticked (they can untick it); returning chefs see what they chose.
+  const draft = draftFromChef(chef ? withEdit(chef) : null, profile?.full_name ?? "", chef ? !!consent?.messaging_consent_at : true);
   const step =
     mode === "edit" ? 7 : mode === "resubmit" ? 1 : chef ? firstIncompleteStep(draft, photos.some((p) => p.kind === "main")) : 1;
 

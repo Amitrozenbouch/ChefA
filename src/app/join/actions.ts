@@ -93,6 +93,15 @@ export async function saveChefDraft(draft: ChefDraft): Promise<SaveResult> {
   const cleaned = toRow(draft);
   if ("error" in cleaned) return fail(cleaned.error);
 
+  // Consent to system messages lives on the profile (it's about the person, not the listing).
+  const { data: me } = await supabase.from("profiles").select("messaging_consent_at").eq("id", user.id).maybeSingle<{ messaging_consent_at: string | null }>();
+  if (!!draft.messaging_consent !== !!me?.messaging_consent_at) {
+    await supabase
+      .from("profiles")
+      .update({ messaging_consent_at: draft.messaging_consent ? new Date().toISOString() : null })
+      .eq("id", user.id);
+  }
+
   const readOwn = () =>
     supabase
       .from("chefs")

@@ -21,9 +21,11 @@ export interface ChefDraft {
   instagram: string;
   usual_days: number[];
   collage_layout: CollageLayout;
+  /** Agrees to get system messages (approval, "did a meal close?") by WhatsApp / SMS. Stored on the profile. */
+  messaging_consent: boolean;
 }
 
-export function draftFromChef(chef: Chef | null, fallbackName: string): ChefDraft {
+export function draftFromChef(chef: Chef | null, fallbackName: string, messagingConsent: boolean): ChefDraft {
   return {
     category: chef?.category ?? "private_chef",
     display_name: chef?.display_name ?? fallbackName.split(" ")[0] ?? "",
@@ -43,6 +45,7 @@ export function draftFromChef(chef: Chef | null, fallbackName: string): ChefDraf
     instagram: chef?.instagram ?? "",
     usual_days: chef?.usual_days ?? [],
     collage_layout: chef?.collage_layout ?? "grid4",
+    messaging_consent: messagingConsent,
   };
 }
 

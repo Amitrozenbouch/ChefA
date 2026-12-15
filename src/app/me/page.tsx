@@ -5,7 +5,7 @@ import { OwnDeviceMarker } from "@/components/Tracking";
 import { getCurrentUser } from "@/lib/auth";
 import { STATUS_LABELS } from "@/lib/options";
 import type { ListingStatus } from "@/lib/types";
-import { signOut } from "./actions";
+import { setMessagingConsent, signOut } from "./actions";
 
 /** Personal area: the chef's profile status, editing, and their stats. */
 export default async function MePage() {
@@ -26,6 +26,12 @@ export default async function MePage() {
     }>();
 
   const name = profile?.full_name ?? user.email ?? "";
+  const { data: consentRow } = await supabase
+    .from("profiles")
+    .select("messaging_consent_at")
+    .eq("id", user.id)
+    .maybeSingle<{ messaging_consent_at: string | null }>();
+  const consent = !!consentRow?.messaging_consent_at;
 
   return (
     <>
@@ -89,6 +95,21 @@ export default async function MePage() {
           <Link href="/admin" className="rounded-3xl bg-espresso p-5 font-semibold text-cream">
             מסך אדמין
           </Link>
+        )}
+
+        {chef && (
+          <form action={setMessagingConsent} className="flex flex-col gap-2 rounded-3xl bg-white p-5 ring-1 ring-ink/5">
+            <h2 className="text-lg font-bold">הודעות מ-Chefa</h2>
+            <p className="text-sm text-ink/70">
+              {consent
+                ? "את/ה מקבל/ת הודעות מערכת בוואטסאפ או ב-SMS (אישור פרופיל, הערות, \"נסגרה ארוחה?\")."
+                : "כרגע לא נשלחות אליך הודעות מערכת."}
+            </p>
+            <input type="hidden" name="on" value={consent ? "0" : "1"} />
+            <button type="submit" className="min-h-11 rounded-full font-semibold ring-1 ring-ink/15">
+              {consent ? "הפסקת ההודעות" : "הפעלת ההודעות"}
+            </button>
+          </form>
         )}
 
         <form action={signOut}>

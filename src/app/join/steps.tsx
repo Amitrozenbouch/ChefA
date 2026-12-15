@@ -299,6 +299,18 @@ export function StepContact({ draft, set }: StepProps) {
           onChange={(e) => set({ instagram: e.target.value })}
         />
       </Field>
+      <label className="flex items-start gap-3 rounded-2xl bg-cream p-3.5 text-sm">
+        <input
+          type="checkbox"
+          checked={draft.messaging_consent}
+          onChange={(e) => set({ messaging_consent: e.target.checked })}
+          className="mt-0.5 size-5 shrink-0 accent-brand"
+        />
+        <span>
+          אני מסכים/ה לקבל מ-Chefa הודעות מערכת בוואטסאפ או ב-SMS: אישור הפרופיל, הערות לתיקון, ושאלה קצרה אם פנייה הפכה
+          לארוחה. בלי פרסומות. אפשר לבטל בכל רגע באזור האישי.
+        </span>
+      </label>
     </div>
   );
 }
