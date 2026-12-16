@@ -15,8 +15,6 @@ export type ChefEvent = {
   location: string | null;
   guests: number | null;
   notes: string | null;
-  /** Set when the event comes from a confirmed booking; it is edited through the booking. */
-  booking_id?: string | null;
 };
 
 const parts = (d: Date) => {

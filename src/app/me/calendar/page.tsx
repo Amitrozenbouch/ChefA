@@ -90,7 +90,7 @@ export default async function CalendarPage({ searchParams }: Props) {
     supabase.rpc("chef_calendar_days", { p_chef_id: chef.id, p_from: gridStart, p_days: grid.length }),
     supabase
       .from("chef_events")
-      .select("id, source, title, starts_at, ends_at, all_day, location, guests, notes, booking_id")
+      .select("id, source, title, starts_at, ends_at, all_day, location, guests, notes")
       .eq("chef_id", chef.id)
       .lt("starts_at", ilToDate(gridEnd).toISOString())
       .gt("ends_at", ilToDate(gridStart).toISOString())
@@ -212,10 +212,6 @@ export default async function CalendarPage({ searchParams }: Props) {
                     {e.notes && <p className="mt-1 whitespace-pre-line text-sm">{e.notes}</p>}
                     {e.source === "google" ? (
                       <p className="mt-1 text-xs text-ink/60">מיומן גוגל. עורכים אותו ביומן גוגל.</p>
-                    ) : e.booking_id ? (
-                      <Link href={`/me/bookings/${e.booking_id}`} className="mt-1 inline-block text-sm font-semibold text-brand">
-                        לכרטיס ההזמנה
-                      </Link>
                     ) : (
                       <details className="mt-2">
                         <summary className="cursor-pointer text-sm font-semibold text-brand">עריכה</summary>
