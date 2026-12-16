@@ -6,6 +6,7 @@ import {
   type ChefDraft,
   MAX_CUSTOM_MEALS,
   MAX_CUSTOM_MEAL_LENGTH,
+  MIN_BIO_LENGTH,
   birthYearOptions,
   isCuisine,
   isMeal,
@@ -382,6 +383,7 @@ export function StepFood({ draft, set }: StepProps) {
         onToggle={flip}
         open={open === "cuisine"}
         onOpenChange={(o) => setOpen(o ? "cuisine" : null)}
+        custom={{ values: draft.custom_cuisines, onChange: (custom_cuisines) => set({ custom_cuisines }) }}
       />
 
       {catering && (
@@ -428,41 +430,55 @@ export function StepFood({ draft, set }: StepProps) {
   );
 }
 
-/* ── Optional extras, shown as cards in the preview: about, work places, Instagram ── */
-export function OptionalExtras({ draft, set }: StepProps) {
+/* ── About you and Instagram (required), work places (optional): shown in the last step ── */
+export function ProfileExtras({ draft, set }: StepProps) {
   const catering = draft.category === "catering";
-  const hasWork = draft.work_history.some((w) => w.place.trim());
-  const [open, setOpen] = useState<Record<string, boolean>>({
-    bio: !!draft.bio.trim(),
-    work: hasWork,
-    instagram: !!draft.instagram.trim(),
-  });
-  const show = (key: string) => setOpen((o) => ({ ...o, [key]: true }));
+  const [workOpen, setWorkOpen] = useState(draft.work_history.some((w) => w.place.trim()));
+  const bioLength = draft.bio.trim().length;
 
   const rows = draft.work_history.length > 0 ? draft.work_history : [{ place: "", role: "" }];
   const update = (i: number, patch: { place?: string; role?: string }) =>
     set({ work_history: rows.map((w, j) => (j === i ? { ...w, ...patch } : w)) });
 
   return (
-    <Group label="מחזקים את הפרופיל" hint="רשות. מה שלא תמלא לא יוצג">
-      <div className="flex flex-col gap-2.5">
-        {open.bio ? (
-          <Field label={catering ? "כמה מילים עליכם" : "כמה מילים עליך"} hint={draft.bio ? `${draft.bio.length}/2000` : undefined}>
-            <textarea
-              className={`${inputClass} resize-none`}
-              rows={4}
-              maxLength={2000}
-              value={draft.bio}
-              placeholder="מאיפה הגעת, מה אתה אוהב לבשל, מה הסגנון שלך"
-              onChange={(e) => set({ bio: e.target.value })}
-            />
-          </Field>
-        ) : (
-          <AddCard title={catering ? "קצת עלינו" : "קצת עליי"} sub="כמה שורות על הסיפור והסגנון שלך" onClick={() => show("bio")} />
-        )}
+    <div className="flex flex-col gap-[18px]">
+      <div className="flex flex-col gap-1.5">
+        <Field label={catering ? "כמה מילים עליכם" : "כמה מילים עליך"} hint={`${bioLength}/2000`}>
+          <textarea
+            className={`${inputClass} resize-none`}
+            rows={5}
+            maxLength={2000}
+            value={draft.bio}
+            placeholder={
+              catering
+                ? "מי אתם, איך התחלתם, במה אתם הכי טובים ומה מיוחד אצלכם"
+                : "מאיפה הגעת, איך התחלת לבשל, מה הסגנון שלך ומה המנה שהכי מזוהה איתך"
+            }
+            onChange={(e) => set({ bio: e.target.value })}
+          />
+        </Field>
+        <p className="rounded-xl bg-cream px-3 py-2.5 text-[13px] leading-relaxed text-ink/80">
+          {bioLength < MIN_BIO_LENGTH
+            ? `שווה להשקיע כאן: זה הדבר הראשון שלקוחות קוראים, ופרופיל עם סיפור אישי מקבל יותר פניות. לפחות ${MIN_BIO_LENGTH} תווים.`
+            : "מעולה. עוד משפט על מה שמייחד אותך יכול לעשות את ההבדל."}
+        </p>
+      </div>
 
-        {open.work ? (
-          <Group label="איפה עבדת">
+      <Field label="אינסטגרם" hint="לקוחות רוצים לראות עוד מהעבודות שלך">
+        <input
+          className={`${inputClass} text-end`}
+          dir="ltr"
+          autoCapitalize="none"
+          autoCorrect="off"
+          placeholder="@username"
+          value={draft.instagram}
+          onChange={(e) => set({ instagram: e.target.value })}
+        />
+      </Field>
+
+      <div className="flex flex-col gap-2.5">
+        {workOpen ? (
+          <Group label="איפה עבדת" hint="רשות">
             <div className="flex flex-col gap-2">
               {rows.map((w, i) => (
                 <div key={i} className="flex items-center gap-2">
@@ -508,26 +524,10 @@ export function OptionalExtras({ draft, set }: StepProps) {
             )}
           </Group>
         ) : (
-          <AddCard title="איפה עבדתי" sub="מסעדות, מטבחים ומקומות שבישלת בהם" onClick={() => show("work")} />
-        )}
-
-        {open.instagram ? (
-          <Field label="אינסטגרם">
-            <input
-              className={`${inputClass} text-end`}
-              dir="ltr"
-              autoCapitalize="none"
-              autoCorrect="off"
-              placeholder="@username"
-              value={draft.instagram}
-              onChange={(e) => set({ instagram: e.target.value })}
-            />
-          </Field>
-        ) : (
-          <AddCard title="אינסטגרם" sub="לקוחות יוכלו לראות עוד מהעבודות שלך" onClick={() => show("instagram")} />
+          <AddCard title="איפה עבדתי" sub="רשות · מסעדות ומטבחים שבישלת בהם" onClick={() => setWorkOpen(true)} />
         )}
       </div>
-    </Group>
+    </div>
   );
 }
 

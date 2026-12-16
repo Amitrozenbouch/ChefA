@@ -7,7 +7,7 @@ import { CATEGORY_LABELS, ageFromBirthYear, optionLabel } from "@/lib/options";
 import type { CollageLayout } from "@/lib/types";
 import type { ChefDraft } from "./draft";
 import type { WizardPhoto } from "./PhotosStep";
-import { OptionalExtras, type StepProps } from "./steps";
+import { ProfileExtras, type StepProps } from "./steps";
 import { Group, Hint, StepTitle } from "./ui";
 
 type Props = StepProps & {
@@ -36,7 +36,7 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
   const sections: Section[] = [
     { name: "פרטים בסיסיים", step: 1, filled: true },
     { name: "תמונות", step: 2, filled: photos.length > 0 },
-    { name: "סוגי ארוחות", step: 3, filled: draft.food_tags.length > 0 || draft.custom_meals.length > 0 },
+    { name: "סוגי ארוחות", step: 3, filled: draft.food_tags.length > 0 || draft.custom_meals.length > 0 || draft.custom_cuisines.length > 0 },
     ...(catering
       ? [
           {
@@ -69,11 +69,15 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
     }
   };
 
-  const mealTags = [...new Set([...draft.food_tags.map(optionLabel), ...draft.custom_meals])].slice(0, 3);
+  const mealTags = [
+    ...new Set([...draft.food_tags.map(optionLabel), ...draft.custom_meals, ...draft.custom_cuisines]),
+  ].slice(0, 3);
 
   return (
     <div className="flex flex-col gap-[22px]">
-      <StepTitle title="ככה הפרופיל שלך ייראה" subtitle="אפשר לסדר את התמונות, להוסיף פרטים ולערוך לפני השליחה." />
+      <StepTitle title="עוד רגע מסיימים" subtitle="ספר קצת על עצמך, ותראה איך הפרופיל ייראה לפני השליחה." />
+
+      <ProfileExtras draft={draft} set={set} />
 
       <Group label="הכרטיס שלך בפיד">
         <div className="relative h-[260px] overflow-hidden rounded-[20px] bg-espresso text-white">
@@ -149,8 +153,6 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
           ))}
         </ol>
       </Group>
-
-      <OptionalExtras draft={draft} set={set} />
 
       <Group label="מה יופיע בפרופיל">
         <ul className="flex flex-col">

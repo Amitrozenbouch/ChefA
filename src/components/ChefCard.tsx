@@ -18,7 +18,7 @@ type Props = { chef: FeedChef; saved: boolean; loggedIn: boolean; returnTo: stri
 
 export function ChefCard({ chef, saved, loggedIn, returnTo }: Props) {
   const age = chef.category === "catering" ? null : ageFromBirthYear(chef.birth_year);
-  const tags = [...new Set([...chef.food_tags.map(optionLabel), ...(chef.custom_meals ?? [])])].slice(0, 3);
+  const tags = [...new Set([...chef.food_tags.map(optionLabel), ...(chef.custom_meals ?? []), ...(chef.custom_cuisines ?? [])])].slice(0, 3);
   const line = [CATEGORY_LABELS[chef.category], optionLabel(chef.region)].filter(Boolean).join(" · ");
   const urls = collagePhotos(chef.chef_photos ?? []).map((p) => photoUrl(p.storage_path));
 

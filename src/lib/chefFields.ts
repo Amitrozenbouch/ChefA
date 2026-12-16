@@ -3,7 +3,7 @@ import type { Chef, WorkPlace } from "@/lib/types";
 
 /** Columns any visitor may read. Guests can't select `*` on chefs (the pending edit is hidden from them). */
 export const PUBLIC_CHEF_COLUMNS =
-  "id, owner_id, slug, category, display_name, birth_year, region, food_tags, custom_meals, bio, work_history, whatsapp, phone, instagram, collage_layout, guests_min, guests_max, catering_services, status, submitted_at, approved_at, is_demo";
+  "id, owner_id, slug, category, display_name, birth_year, region, food_tags, custom_meals, custom_cuisines, bio, work_history, whatsapp, phone, instagram, collage_layout, guests_min, guests_max, catering_services, status, submitted_at, approved_at, is_demo";
 
 
 /** The editable fields of a chef profile, as plain Hebrew text. Used by the admin review screen. */
@@ -18,6 +18,7 @@ export const CHEF_FIELDS: { key: keyof Chef; label: string; format: (c: Partial<
   { key: "region", label: "אזור", format: (c) => optionLabel(c.region) },
   { key: "food_tags", label: "ארוחות ומטבחים", format: (c) => (c.food_tags ?? []).map(optionLabel).join(", ") },
   { key: "custom_meals", label: "ארוחות שהשף כתב", format: (c) => (c.custom_meals ?? []).join(", ") },
+  { key: "custom_cuisines", label: "מטבחים שהשף כתב", format: (c) => (c.custom_cuisines ?? []).join(", ") },
   {
     key: "guests_min",
     label: "אורחים",

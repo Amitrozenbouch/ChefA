@@ -5,6 +5,8 @@ import type { Chef, ChefCategory, CollageLayout, WorkPlace } from "@/lib/types";
 export const PREVIEW_STEP = 4;
 export const MAX_CUSTOM_MEALS = 5;
 export const MAX_CUSTOM_MEAL_LENGTH = 30;
+/** "A few words about you" is required (owner's decision, 16.12). */
+export const MIN_BIO_LENGTH = 60;
 
 /** Birth years offered in the form, newest first. No minimum age (owner's decision, 16.12). */
 export function birthYearOptions(): number[] {
@@ -20,6 +22,7 @@ export interface ChefDraft {
   region: string;
   food_tags: string[]; // meals + cuisines, from the fixed lists
   custom_meals: string[]; // meal types the chef typed in
+  custom_cuisines: string[]; // cuisine types the chef typed in
   guests_min: number | null; // catering only
   guests_max: number | null;
   catering_services: string[];
@@ -41,6 +44,7 @@ export function draftFromChef(chef: Chef | null, fallbackName: string, messaging
     region: chef?.region ?? "",
     food_tags: chef?.food_tags ?? [],
     custom_meals: chef?.custom_meals ?? [],
+    custom_cuisines: chef?.custom_cuisines ?? [],
     guests_min: chef?.guests_min ?? null,
     guests_max: chef?.guests_max ?? null,
     catering_services: chef?.catering_services ?? [],
@@ -116,8 +120,15 @@ export function validateStep(step: number, d: ChefDraft, hasMainPhoto: boolean):
         return "מספר האורחים המינימלי גדול מהמקסימלי";
       return null;
     }
-    case PREVIEW_STEP:
-      return normalizeInstagram(d.instagram) === null ? "שם המשתמש באינסטגרם לא נראה נכון" : null;
+    case PREVIEW_STEP: {
+      // About + Instagram are required; work places stay optional (owner's decision, 16.12).
+      if (d.bio.trim().length < MIN_BIO_LENGTH)
+        return `כתבו כמה מילים עליכם, לפחות ${MIN_BIO_LENGTH} תווים. זה מה שלקוחות קוראים ראשון`;
+      const instagram = normalizeInstagram(d.instagram);
+      if (instagram === "") return "צריך למלא שם משתמש באינסטגרם";
+      if (instagram === null) return "שם המשתמש באינסטגרם לא נראה נכון";
+      return null;
+    }
     default:
       return null;
   }

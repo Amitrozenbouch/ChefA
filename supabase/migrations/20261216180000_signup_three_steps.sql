@@ -1,23 +1,25 @@
 -- New 3-step chef signup (owner's decisions, 16.12):
 --   * birth year only, instead of a full birth date. The age shown is this year minus the birth year.
---   * a chef can add meal types of their own, next to the fixed list. They show on the card and the profile,
---     but the feed filter keeps using the fixed list (food_tags) only.
+--   * a chef can add meal types and cuisine types of their own, next to the fixed lists. They show on the card
+--     and the profile, but the feed filter keeps using the fixed lists (food_tags) only.
 --   * kosher is no longer asked or shown. The column stays, in case it comes back.
 
 alter table public.chefs
   add column birth_year smallint,
-  add column custom_meals text[] not null default '{}';
+  add column custom_meals text[] not null default '{}',
+  add column custom_cuisines text[] not null default '{}';
 
 alter table public.chefs
   add constraint chefs_birth_year_check check (birth_year is null or birth_year between 1920 and 2100),
-  add constraint chefs_custom_meals_check check (cardinality(custom_meals) <= 5);
+  add constraint chefs_custom_meals_check check (cardinality(custom_meals) <= 5),
+  add constraint chefs_custom_cuisines_check check (cardinality(custom_cuisines) <= 5);
 
 update public.chefs set birth_year = extract(year from birth_date)::smallint where birth_date is not null and birth_year is null;
 
 -- Guests read only listed columns (see 20261215130100).
-grant select (birth_year, custom_meals) on public.chefs to anon;
+grant select (birth_year, custom_meals, custom_cuisines) on public.chefs to anon;
 -- Owners update only listed columns (status stays out of reach).
-grant update (birth_year, custom_meals) on public.chefs to authenticated;
+grant update (birth_year, custom_meals, custom_cuisines) on public.chefs to authenticated;
 
 create or replace function public.apply_chef_edit(p_chef_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -37,6 +39,7 @@ begin
       kosher            = case when e ? 'kosher'            then r.kosher else c.kosher end,
       food_tags         = case when e ? 'food_tags'         then coalesce(r.food_tags, '{}') else c.food_tags end,
       custom_meals      = case when e ? 'custom_meals'      then coalesce(r.custom_meals, '{}') else c.custom_meals end,
+      custom_cuisines   = case when e ? 'custom_cuisines'   then coalesce(r.custom_cuisines, '{}') else c.custom_cuisines end,
       bio               = case when e ? 'bio'               then r.bio else c.bio end,
       work_history      = case when e ? 'work_history'      then coalesce(r.work_history, '[]') else c.work_history end,
       whatsapp          = case when e ? 'whatsapp'          then r.whatsapp else c.whatsapp end,

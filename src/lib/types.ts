@@ -33,6 +33,8 @@ export interface Chef {
   food_tags: string[];
   /** Meal types the chef typed in. Shown on the card and the profile, not used by the feed filter. */
   custom_meals: string[];
+  /** Cuisine types the chef typed in. Same rules as custom_meals. */
+  custom_cuisines: string[];
   bio: string | null;
   work_history: WorkPlace[];
   whatsapp: string | null;

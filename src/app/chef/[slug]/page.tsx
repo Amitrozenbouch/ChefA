@@ -85,7 +85,7 @@ export default async function ChefProfilePage({ params, searchParams }: Props) {
   const age = chef.category === "catering" ? null : ageFromBirthYear(chef.birth_year);
   const line = [CATEGORY_LABELS[chef.category], optionLabel(chef.region)].filter(Boolean).join(" · ");
   const collage = collagePhotos(photos).map((p) => photoUrl(p.storage_path));
-  const meals = [...new Set([...chef.food_tags.map(optionLabel), ...(chef.custom_meals ?? [])])];
+  const meals = [...new Set([...chef.food_tags.map(optionLabel), ...(chef.custom_meals ?? []), ...(chef.custom_cuisines ?? [])])];
   const guests =
     chef.guests_min && chef.guests_max
       ? `${chef.guests_min}–${chef.guests_max} אורחים`

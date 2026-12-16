@@ -80,6 +80,7 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
       region: OPTION_GROUPS.region.includes(d.region) ? d.region : null,
       food_tags: pick(d.food_tags, [...OPTION_GROUPS.meal, ...OPTION_GROUPS.cuisine]),
       custom_meals: customMeals(d.custom_meals),
+      custom_cuisines: customMeals(d.custom_cuisines),
       guests_min,
       guests_max,
       catering_services: catering ? pick(d.catering_services, OPTION_GROUPS.catering_service) : [],
