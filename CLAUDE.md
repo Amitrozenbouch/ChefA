@@ -7,7 +7,8 @@
 | שכבה | כלי |
 |---|---|
 | מסכים | Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4 |
-| נתונים, כניסה, קבצים | Supabase (Postgres + RLS, Auth, Storage) – פרויקט `chefa`, ref `skbcuoazqarovjiprxxs`, אזור `eu-central-1` (פרנקפורט) |
+| נתונים, כניסה, קבצים | Supabase (Postgres + RLS, Auth, Storage) – אתר חי: פרויקט `chefa`, ref `skbcuoazqarovjiprxxs`. אתר בדיקות: פרויקט `chefa-staging`, ref `ijhmqjueqycrhbsaoslo`. שניהם בפרנקפורט (`eu-central-1`) |
+| אתר בדיקות | הענף `staging` ב-GitHub עולה ל-https://chef-a-git-staging-amit-rozenbouch.vercel.app, עם מסד הבדיקות. פירוט ב-`docs/ENVIRONMENTS.md` |
 | אירוח | Vercel – פרויקט `chef-a` (אזור השרת fra1, ליד Supabase), מחובר ל-`Amitrozenbouch/ChefA`, כל push ל-`main` עולה לאוויר |
 | כניסה עם גוגל | Google Cloud – פרויקט `chefa-517810`, לקוח OAuth "Chefa Web (Supabase)". אדמין: rozenbouch16@gmail.com |
 | שרת | Server Actions / Route Handlers ב-Next.js; Supabase Edge Functions ו-Cron להודעות ומשימות מתוזמנות |
@@ -62,6 +63,10 @@ docs/               PRODUCT.md, ROADMAP.md, phases/
 0. **לוח המצב** של הפרויקט: https://claude.ai/artifact/AMibv93x6wDzgjuEjnR2g3 (מסמך ב-Claude). בתחילת שיחה קוראים אותו. בסוף שיחה מעדכנים בו: שורה ביומן העבודה, סטטוס בטבלת השלבים, "איפה אנחנו עומדים עכשיו", החלטות ושאלות פתוחות.
    - בכל רגע יש **שיחת בנייה אחת** שעובדת על הקוד (שיחה לכל שלב). שיחות ניהול, משפטי ושיווק לא משנות קוד.
 1. בתחילת שלב: יוצרים `docs/phases/phase-N.md` עם המשימות ותנאי "מוכן כש".
-2. עובדים ישירות על `main` בשלב הזה (אין עדיין משתמשים אמיתיים). כל commit צריך לעבור build.
-3. אין גישה ל-npm בסשן הענן, ולכן הבדיקה היא ה-build של Vercel: אחרי כל push בודקים שהפריסה הצליחה (`/api/health` מחזיר `ok: true`).
+2. **קודם אתר הבדיקות, אחר כך האתר החי** (`docs/ENVIRONMENTS.md`):
+   - עובדים על הענף `staging`. שינוי במסד מופעל קודם על `chefa-staging`, ורק אחרי שנבדק – על `chefa`. אותו קובץ migration לשניהם.
+   - בקובץ migration לא כותבים כתובת של פרויקט. קריאה לפונקציית שרת נעשית דרך `public.edge_function_url('<name>')`.
+   - פונקציית שרת (Edge Function) מעלים לשני הפרויקטים.
+   - אחרי שהבעלים בדק באתר הבדיקות (או שהשינוי קטן ונבדק אוטומטית), ממזגים `staging` ל-`main` (`git merge --ff-only`) ודוחפים. כל commit צריך לעבור build.
+3. אין גישה ל-npm בסשן הענן, ולכן הבדיקה היא ה-build של Vercel: אחרי כל push בודקים שהפריסה הצליחה (`/api/health` מחזיר `ok: true`) – גם באתר הבדיקות וגם באתר החי.
 4. בסוף שלב: מעדכנים את הסטטוס ב-`docs/ROADMAP.md` ואת השאלות הפתוחות ב-`docs/PRODUCT.md`, וגם את המסמכים בפרויקט ב-claude.ai.
