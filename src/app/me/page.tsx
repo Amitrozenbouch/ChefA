@@ -70,6 +70,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               <Link href="/me/calendar" className="rounded-full px-6 py-3 text-center font-semibold ring-1 ring-ink/15">
                 היומן שלי
               </Link>
+              <Link href="/me/bookings" className="rounded-full px-6 py-3 text-center font-semibold ring-1 ring-ink/15">
+                הזמנות ולקוחות
+              </Link>
               {chef.status === "approved" && (
                 <Link href="/me/stats" className="rounded-full bg-brand px-6 py-3 text-center font-semibold text-white">
                   החשיפה שלך: צפיות ופניות
@@ -132,7 +135,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           <summary className="cursor-pointer text-sm font-semibold text-ink/70">מחיקת החשבון</summary>
           <form action={deleteMyAccount} className="mt-3 flex flex-col gap-3">
             <p className="text-sm text-ink/80">
-              המחיקה סופית ואי אפשר לבטל אותה. יימחקו החשבון{chef ? ", הפרופיל שלך, התמונות, הסטטיסטיקה" : ""}, המועדפים
+              המחיקה סופית ואי אפשר לבטל אותה. יימחקו החשבון{chef ? ", הפרופיל שלך, התמונות, הסטטיסטיקה, היומן, ההזמנות והלקוחות" : ""}, המועדפים
               והעדפות הטעם.
             </p>
             <label className="flex flex-col gap-1 text-sm font-semibold">
