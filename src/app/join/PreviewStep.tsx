@@ -37,8 +37,6 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
     { name: "פרטים בסיסיים", step: 1, filled: true },
     { name: "תמונות", step: 2, filled: photos.length > 0 },
     { name: "סוגי ארוחות", step: 3, filled: draft.food_tags.length > 0 },
-    { name: "מתאים במיוחד ל", step: 3, clear: { occasions: [] }, filled: draft.occasions.length > 0 },
-    { name: "פתיחות לשינויים", step: 3, clear: { menu_flexibility: null }, filled: draft.menu_flexibility !== null },
     ...(catering
       ? [
           {

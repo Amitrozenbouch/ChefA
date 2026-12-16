@@ -18,7 +18,6 @@ import type { Chef } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ m?: string }> };
 
-const FLEX_LABELS = ["", "תפריט קבוע", "מעט שינויים", "פתוח לשינויים", "גמיש מאוד", "גמיש לגמרי"];
 
 /**
  * Loads the chef and their photos. Guests get approved chefs only (RLS); the owner may preview their own
@@ -148,12 +147,6 @@ export default async function ChefProfilePage({ params, searchParams }: Props) {
           </Section>
         )}
 
-        {chef.occasions.length > 0 && (
-          <Section title="מתאים במיוחד ל">
-            <Tags ids={chef.occasions} />
-          </Section>
-        )}
-
         {guests && (
           <Section title="מספר אורחים">
             <p>{guests}</p>
@@ -163,14 +156,6 @@ export default async function ChefProfilePage({ params, searchParams }: Props) {
         {chef.catering_services.length > 0 && (
           <Section title="מה אנחנו מביאים איתנו">
             <Tags ids={chef.catering_services} />
-          </Section>
-        )}
-
-        {chef.menu_flexibility && (
-          <Section title="שינויים בתפריט">
-            <p>
-              {FLEX_LABELS[chef.menu_flexibility]} ({chef.menu_flexibility} מתוך 5)
-            </p>
           </Section>
         )}
 

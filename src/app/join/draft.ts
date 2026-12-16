@@ -9,8 +9,6 @@ export interface ChefDraft {
   region: string;
   kosher: KosherLevel | "";
   food_tags: string[]; // meals + cuisines
-  occasions: string[];
-  menu_flexibility: number | null;
   guests_min: number | null; // catering only
   guests_max: number | null;
   catering_services: string[];
@@ -32,8 +30,6 @@ export function draftFromChef(chef: Chef | null, fallbackName: string, messaging
     region: chef?.region ?? "",
     kosher: chef?.kosher ?? "",
     food_tags: chef?.food_tags ?? [],
-    occasions: chef?.occasions ?? [],
-    menu_flexibility: chef?.menu_flexibility ?? null,
     guests_min: chef?.guests_min ?? null,
     guests_max: chef?.guests_max ?? null,
     catering_services: chef?.catering_services ?? [],

@@ -86,7 +86,6 @@ export function StepFood({ draft, set }: StepProps) {
   const catering = draft.category === "catering";
   const meals = draft.food_tags.filter(isMeal);
   const cuisines = draft.food_tags.filter(isCuisine);
-  const flex = draft.menu_flexibility ?? 0;
 
   const guests = (key: "guests_min" | "guests_max", value: string) => {
     const n = parseInt(value.replace(/\D/g, ""), 10);
@@ -115,36 +114,6 @@ export function StepFood({ draft, set }: StepProps) {
               {optionLabel(id)}
             </Chip>
           ))}
-        </div>
-      </Group>
-
-      <Group label="מתאים במיוחד ל" hint="רשות">
-        <div className="flex flex-wrap gap-2">
-          {OPTION_GROUPS.occasion.map((id) => (
-            <Chip key={id} on={draft.occasions.includes(id)} onClick={() => set({ occasions: toggle(draft.occasions, id) })}>
-              {optionLabel(id)}
-            </Chip>
-          ))}
-        </div>
-      </Group>
-
-      <Group label="כמה אתה פתוח לשינויים בתפריט?" hint="רשות">
-        <div className="flex gap-1.5">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Chip
-              key={n}
-              on={flex >= n}
-              ariaLabel={`${n} מתוך 5`}
-              className="flex-1 px-0"
-              onClick={() => set({ menu_flexibility: draft.menu_flexibility === n ? null : n })}
-            >
-              {n}
-            </Chip>
-          ))}
-        </div>
-        <div className="flex justify-between text-xs font-normal text-ink/60">
-          <span>תפריט קבוע</span>
-          <span>גמיש לגמרי</span>
         </div>
       </Group>
 

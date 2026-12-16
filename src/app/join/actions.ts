@@ -54,8 +54,6 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
   let guests_max = catering ? positiveInt(d.guests_max) : null;
   if (guests_min && guests_max && guests_min > guests_max) [guests_min, guests_max] = [guests_max, guests_min];
 
-  const flex = d.menu_flexibility;
-
   return {
     row: {
       category,
@@ -64,8 +62,6 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
       region: OPTION_GROUPS.region.includes(d.region) ? d.region : null,
       kosher: KOSHER.includes(d.kosher) ? d.kosher : null,
       food_tags: pick(d.food_tags, [...OPTION_GROUPS.meal, ...OPTION_GROUPS.cuisine]),
-      occasions: pick(d.occasions, OPTION_GROUPS.occasion),
-      menu_flexibility: typeof flex === "number" && flex >= 1 && flex <= 5 ? Math.round(flex) : null,
       guests_min,
       guests_max,
       catering_services: catering ? pick(d.catering_services, OPTION_GROUPS.catering_service) : [],

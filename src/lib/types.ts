@@ -29,8 +29,6 @@ export interface Chef {
   region: string | null;
   kosher: KosherLevel | null;
   food_tags: string[];
-  occasions: string[];
-  menu_flexibility: number | null;
   bio: string | null;
   work_history: WorkPlace[];
   whatsapp: string | null;

@@ -27,13 +27,6 @@ export const OPTION_LABELS: Record<string, string> = {
   asian: "אסייתי",
   mediterranean: "ים-תיכוני",
   vegan: "טבעוני",
-  // occasions
-  bachelorette: "מסיבות רווקות",
-  "friday-dinner": "ארוחות שישי",
-  "small-wedding": "חתונות קטנות",
-  birthday: "ימי הולדת",
-  family: "ארוחה משפחתית קטנה",
-  corporate: "אירועי חברה",
   // catering services
   dishes: "כלים רגילים",
   disposables: "כלים חד-פעמיים",
@@ -46,7 +39,6 @@ export const OPTION_GROUPS = {
   region: ["north", "haifa", "sharon", "center", "tel-aviv", "jerusalem", "shfela", "south", "eilat"],
   meal: ["tasting", "fine-dining", "buffet", "shabbat", "home-style", "bbq"],
   cuisine: ["italian", "asian", "mediterranean", "vegan"],
-  occasion: ["bachelorette", "friday-dinner", "small-wedding", "birthday", "family", "corporate"],
   catering_service: ["dishes", "disposables", "staff", "setup"],
 } satisfies Record<string, string[]>;
 

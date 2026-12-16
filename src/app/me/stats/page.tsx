@@ -171,7 +171,6 @@ function buildTips(chef: Chef, photos: number, n: Numbers, contacts: number): st
   if (photos < 4) tips.push("העלו לפחות 4 תמונות, כדי שהקולאז' בפיד יהיה מלא ומושך.");
   if (!chef.bio) tips.push("כתבו כמה מילים עליכם. לקוחות רוצים להכיר את מי שיבשל להם.");
   if (chef.food_tags.length < 2) tips.push("הוסיפו עוד סוגי ארוחות ומטבחים, כדי להופיע ביותר סינונים בפיד.");
-  if (chef.occasions.length === 0) tips.push("סמנו לאילו אירועים אתם מתאימים במיוחד.");
   if (!chef.instagram) tips.push("הוסיפו אינסטגרם. הרבה לקוחות רוצים לראות עוד עבודות לפני שהם פונים.");
   if (n.card_views >= 20 && (percent(n.profile_views, n.card_views) ?? 100) < 10)
     tips.push("הרבה רואים את הכרטיס אבל מעטים נכנסים. נסו תמונה ראשית חזקה יותר או פריסת קולאז' אחרת.");
