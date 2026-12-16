@@ -3,6 +3,8 @@ import { Heebo } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SiteFooter } from "@/components/SiteFooter";
+import { StagingBanner } from "@/components/StagingBanner";
+import { IS_STAGING } from "@/lib/env";
 
 const heebo = Heebo({
   subsets: ["hebrew", "latin"],
@@ -19,6 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Chefa – שפים פרטיים וקייטרינג",
   description: "מוצאים שף פרטי או קייטרינג לאירוע הבא, ופונים אליו ישירות.",
+  ...(IS_STAGING ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -31,9 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="he" dir="rtl" className={heebo.variable}>
       <body className="min-h-dvh">
+        <StagingBanner />
         {children}
         <SiteFooter />
-        <Analytics />
+        {!IS_STAGING && <Analytics />}
       </body>
     </html>
   );
