@@ -2,7 +2,7 @@
 
 import { CATEGORY_LABELS, KOSHER_LABELS, OPTION_GROUPS, optionLabel } from "@/lib/options";
 import type { ChefCategory, KosherLevel } from "@/lib/types";
-import { type ChefDraft, MIN_CHEF_AGE, isCuisine, isMeal } from "./draft";
+import { type ChefDraft, isCuisine, isMeal } from "./draft";
 import { Chip, Field, Group, StepTitle, inputClass } from "./ui";
 
 export type StepProps = { draft: ChefDraft; set: (patch: Partial<ChefDraft>) => void };
@@ -52,7 +52,7 @@ export function StepBasics({ draft, set }: StepProps) {
             className={inputClass}
             value={draft.birth_date}
             min="1925-01-01"
-            max={isoDateYearsAgo(MIN_CHEF_AGE)}
+            max={isoDateYearsAgo(0)}
             onChange={(e) => set({ birth_date: e.target.value })}
           />
         </Field>

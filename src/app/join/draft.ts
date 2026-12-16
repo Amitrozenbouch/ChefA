@@ -62,8 +62,6 @@ export function normalizeInstagram(input: string): string | null {
   return /^[A-Za-z0-9._]{1,30}$/.test(handle) ? handle : null;
 }
 
-export const MIN_CHEF_AGE = 16;
-
 export function isMeal(id: string) {
   return OPTION_GROUPS.meal.includes(id);
 }
@@ -72,7 +70,7 @@ export function isCuisine(id: string) {
   return OPTION_GROUPS.cuisine.includes(id);
 }
 
-/** The step that still needs something, so a returning chef lands where they stopped (7 = all set, preview). */
+/** The step that still needs something, so a returning chef lands where they stopped (6 = all set, preview). */
 export function firstIncompleteStep(d: ChefDraft, hasMainPhoto: boolean): number {
   if (validateStep(1, d, hasMainPhoto)) return 1;
   if (validateStep(2, d, hasMainPhoto)) return 2;
@@ -90,7 +88,8 @@ export function validateStep(step: number, d: ChefDraft, hasMainPhoto: boolean):
       if (!catering) {
         const age = ageFromBirthDate(d.birth_date || null);
         if (age === null) return "צריך למלא תאריך לידה";
-        if (age < MIN_CHEF_AGE || age > 100) return "תאריך הלידה לא נראה נכון";
+        // No minimum age (owner's decision, 16.12) – only a date that makes sense.
+        if (age < 0 || age > 100) return "תאריך הלידה לא נראה נכון";
       }
       if (!d.region) return "באיזה אזור אתם עובדים?";
       return null;

@@ -12,8 +12,6 @@ export const LEGAL = {
   email: "",
   /** City whose courts hear disputes (terms §12). */
   courtCity: "",
-  /** Minimum age to publish a profile (terms §2). */
-  minChefAge: 18,
   updated: "15.12.2026",
   draft: true,
 };
