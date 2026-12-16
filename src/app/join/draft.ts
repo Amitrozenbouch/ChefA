@@ -121,12 +121,10 @@ export function validateStep(step: number, d: ChefDraft, hasMainPhoto: boolean):
       return null;
     }
     case PREVIEW_STEP: {
-      // About + Instagram are required; work places stay optional (owner's decision, 16.12).
+      // About is required; Instagram is strongly recommended but optional; work places optional (owner's decision, 16.12).
       if (d.bio.trim().length < MIN_BIO_LENGTH)
         return `כתבו כמה מילים עליכם, לפחות ${MIN_BIO_LENGTH} תווים. זה מה שלקוחות קוראים ראשון`;
-      const instagram = normalizeInstagram(d.instagram);
-      if (instagram === "") return "צריך למלא שם משתמש באינסטגרם";
-      if (instagram === null) return "שם המשתמש באינסטגרם לא נראה נכון";
+      if (normalizeInstagram(d.instagram) === null) return "שם המשתמש באינסטגרם לא נראה נכון";
       return null;
     }
     default:

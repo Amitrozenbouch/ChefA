@@ -464,7 +464,7 @@ export function ProfileExtras({ draft, set }: StepProps) {
         </p>
       </div>
 
-      <Field label="אינסטגרם" hint="לקוחות רוצים לראות עוד מהעבודות שלך">
+      <Field label="אינסטגרם" hint="מומלץ מאוד · לקוחות רוצים לראות עוד מהעבודות שלך">
         <input
           className={`${inputClass} text-end`}
           dir="ltr"
