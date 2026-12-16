@@ -5,7 +5,15 @@ import { getCurrentUser } from "@/lib/auth";
 import { OPTION_GROUPS } from "@/lib/options";
 import { slugify } from "@/lib/slug";
 import type { ListingStatus } from "@/lib/types";
-import { type ChefDraft, normalizeInstagram, normalizePhone, validateStep } from "./draft";
+import {
+  type ChefDraft,
+  MAX_CUSTOM_MEALS,
+  MAX_CUSTOM_MEAL_LENGTH,
+  PREVIEW_STEP,
+  normalizeInstagram,
+  normalizePhone,
+  validateStep,
+} from "./draft";
 
 type Failure = { ok: false; error: string };
 type OwnChef = { id: string; slug: string | null; status: ListingStatus; edit_status: ListingStatus | null };
@@ -15,13 +23,22 @@ export type SubmitResult = { ok: true } | Failure;
 const fail = (error: string): Failure => ({ ok: false, error });
 
 const CATEGORIES = ["private_chef", "catering"];
-const KOSHER = ["kosher", "kosher_mehadrin", "not_kosher"];
 const LAYOUTS = ["grid4", "big3", "tall3"];
 
 /** Keeps only known option ids, without duplicates. */
 function pick(ids: unknown, allowed: string[]): string[] {
   if (!Array.isArray(ids)) return [];
   return [...new Set(ids.filter((x): x is string => typeof x === "string" && allowed.includes(x)))];
+}
+
+/** Meal types the chef typed: trimmed, short, no duplicates, at most a few. */
+function customMeals(list: unknown): string[] {
+  if (!Array.isArray(list)) return [];
+  const clean = list
+    .filter((x): x is string => typeof x === "string")
+    .map((x) => x.replace(/\s+/g, " ").trim().slice(0, MAX_CUSTOM_MEAL_LENGTH))
+    .filter((x) => x.length >= 2);
+  return [...new Set(clean)].slice(0, MAX_CUSTOM_MEALS);
 }
 
 function positiveInt(n: unknown): number | null {
@@ -36,7 +53,8 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
   const display_name = String(d.display_name ?? "").trim().slice(0, 60);
   if (display_name.length < 2) return { error: "צריך למלא שם" };
 
-  const birth_date = !catering && /^\d{4}-\d{2}-\d{2}$/.test(d.birth_date ?? "") ? d.birth_date : null;
+  const year = Number(d.birth_year);
+  const birth_year = !catering && Number.isInteger(year) && year >= 1920 && year <= new Date().getFullYear() ? year : null;
 
   const whatsapp = normalizePhone(String(d.whatsapp ?? ""));
   const phone = normalizePhone(String(d.phone ?? ""));
@@ -58,10 +76,10 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
     row: {
       category,
       display_name,
-      birth_date,
+      birth_year,
       region: OPTION_GROUPS.region.includes(d.region) ? d.region : null,
-      kosher: KOSHER.includes(d.kosher) ? d.kosher : null,
       food_tags: pick(d.food_tags, [...OPTION_GROUPS.meal, ...OPTION_GROUPS.cuisine]),
+      custom_meals: customMeals(d.custom_meals),
       guests_min,
       guests_max,
       catering_services: catering ? pick(d.catering_services, OPTION_GROUPS.catering_service) : [],
@@ -153,7 +171,7 @@ export async function submitChefForReview(draft: ChefDraft): Promise<SubmitResul
     .eq("kind", "main");
   const hasMainPhoto = (count ?? 0) > 0;
 
-  for (const step of [1, 2, 3, 5]) {
+  for (const step of [1, 2, 3, PREVIEW_STEP]) {
     const problem = validateStep(step, draft, hasMainPhoto);
     if (problem) return fail(problem);
   }

@@ -26,9 +26,13 @@ export interface Chef {
   category: ChefCategory;
   display_name: string | null;
   birth_date: string | null;
+  /** Private chefs only. The age shown is this year minus it. */
+  birth_year: number | null;
   region: string | null;
   kosher: KosherLevel | null;
   food_tags: string[];
+  /** Meal types the chef typed in. Shown on the card and the profile, not used by the feed filter. */
+  custom_meals: string[];
   bio: string | null;
   work_history: WorkPlace[];
   whatsapp: string | null;

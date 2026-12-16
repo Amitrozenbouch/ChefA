@@ -3,11 +3,11 @@
 
 import { useState } from "react";
 import { COLLAGE_LABELS, COLLAGE_SIZE, PhotoCollage } from "@/components/PhotoCollage";
-import { CATEGORY_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { CATEGORY_LABELS, ageFromBirthYear, optionLabel } from "@/lib/options";
 import type { CollageLayout } from "@/lib/types";
 import type { ChefDraft } from "./draft";
 import type { WizardPhoto } from "./PhotosStep";
-import type { StepProps } from "./steps";
+import { OptionalExtras, type StepProps } from "./steps";
 import { Group, Hint, StepTitle } from "./ui";
 
 type Props = StepProps & {
@@ -25,18 +25,18 @@ type Section = {
   filled: boolean;
 };
 
-/* ── Step 6: preview ──────────────────────────────────────── */
+/* ── Step 4: preview ──────────────────────────────────────── */
 export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
   const [removed, setRemoved] = useState<Record<string, Partial<ChefDraft>>>({});
   const catering = draft.category === "catering";
-  const age = catering ? null : ageFromBirthDate(draft.birth_date || null);
+  const age = catering ? null : ageFromBirthYear(draft.birth_year);
   const urls = photos.map((p) => p.url);
   const inCollage = COLLAGE_SIZE[draft.collage_layout];
 
   const sections: Section[] = [
     { name: "פרטים בסיסיים", step: 1, filled: true },
     { name: "תמונות", step: 2, filled: photos.length > 0 },
-    { name: "סוגי ארוחות", step: 3, filled: draft.food_tags.length > 0 },
+    { name: "סוגי ארוחות", step: 3, filled: draft.food_tags.length > 0 || draft.custom_meals.length > 0 },
     ...(catering
       ? [
           {
@@ -53,14 +53,7 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
           },
         ]
       : []),
-    { name: catering ? "קצת עלינו" : "קצת עליי", step: 4, clear: { bio: "" }, filled: draft.bio.trim() !== "" },
-    {
-      name: "איפה עבדתי",
-      step: 4,
-      clear: { work_history: [] },
-      filled: draft.work_history.some((w) => w.place.trim()),
-    },
-    { name: "פרטי קשר", step: 5, filled: true },
+    { name: "פרטים ליצירת קשר", step: 1, filled: true },
   ];
 
   const toggle = (s: Section) => {
@@ -76,11 +69,11 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
     }
   };
 
-  const mealTags = draft.food_tags.slice(0, 3).map(optionLabel);
+  const mealTags = [...new Set([...draft.food_tags.map(optionLabel), ...draft.custom_meals])].slice(0, 3);
 
   return (
     <div className="flex flex-col gap-[22px]">
-      <StepTitle title="ככה הפרופיל שלך ייראה" subtitle="אפשר לשנות את סדר התמונות, לערוך ולהוריד סעיפים לפני השליחה." />
+      <StepTitle title="ככה הפרופיל שלך ייראה" subtitle="אפשר לסדר את התמונות, להוסיף פרטים ולערוך לפני השליחה." />
 
       <Group label="הכרטיס שלך בפיד">
         <div className="relative h-[260px] overflow-hidden rounded-[20px] bg-espresso text-white">
@@ -156,6 +149,8 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
           ))}
         </ol>
       </Group>
+
+      <OptionalExtras draft={draft} set={set} />
 
       <Group label="מה יופיע בפרופיל">
         <ul className="flex flex-col">

@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { withEdit } from "@/lib/chefFields";
 import { photoUrl } from "@/lib/photos";
 import type { Chef, ChefPhoto, ChefReview } from "@/lib/types";
-import { draftFromChef, firstIncompleteStep } from "./draft";
+import { PREVIEW_STEP, draftFromChef, firstIncompleteStep } from "./draft";
 import type { WizardPhoto } from "./PhotosStep";
 import { SentScreen, SignupWizard } from "./SignupWizard";
 
@@ -75,7 +75,7 @@ export default async function JoinPage({ searchParams }: Props) {
   // New chefs start with the box ticked (they can untick it); returning chefs see what they chose.
   const draft = draftFromChef(chef ? withEdit(chef) : null, profile?.full_name ?? "", chef ? !!consent?.messaging_consent_at : true);
   const step =
-    mode === "edit" ? 6 : mode === "resubmit" ? 1 : chef ? firstIncompleteStep(draft, photos.some((p) => p.kind === "main")) : 1;
+    mode === "edit" ? PREVIEW_STEP : mode === "resubmit" ? 1 : chef ? firstIncompleteStep(draft, photos.some((p) => p.kind === "main")) : 1;
 
   return (
     <SignupWizard

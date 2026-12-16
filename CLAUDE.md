@@ -42,7 +42,7 @@ docs/               PRODUCT.md, ROADMAP.md, phases/
 - **RLS פעיל על כל טבלה**, עם מדיניות מפורשת לפי טבלת ההרשאות ב-PRODUCT.md §8.
 - בצד הלקוח רק `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. המפתח הסודי (secret / service_role) לעולם לא בקוד, לא בקובץ שנשמר ב-git ולא במשתנה שמתחיל ב-`NEXT_PUBLIC_`.
 - כל שינוי סכמה נשמר כקובץ ב-`supabase/migrations/` באותו commit שבו הוא מופעל.
-- שומרים **תאריך לידה** של השף ולא גיל; הגיל מחושב בתצוגה.
+- שומרים **שנת לידה** של השף (`birth_year`) ולא גיל; הגיל מחושב בתצוגה (השנה פחות שנת הלידה). העמודה `birth_date` הישנה לא בשימוש.
 - תמונות ב-Supabase Storage. העלאה רק מהמכשיר (קובץ/מצלמה), אף פעם לא מקישור.
 
 ### Next.js 16

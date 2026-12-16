@@ -67,6 +67,13 @@ export const STATUS_LABELS: Record<ListingStatus, string> = {
   changes_requested: "נדרש תיקון",
 };
 
+/** Age shown on the card: this year minus the birth year. Can be one more than the real age before the birthday. */
+export function ageFromBirthYear(year: number | null | undefined): number | null {
+  if (!year) return null;
+  const age = new Date().getFullYear() - year;
+  return age >= 0 && age <= 110 ? age : null;
+}
+
 /** Age in whole years from an ISO date (YYYY-MM-DD). We store birth dates, never ages. */
 export function ageFromBirthDate(birthDate: string | null): number | null {
   if (!birthDate) return null;

@@ -11,7 +11,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { PhotoCollage } from "@/components/PhotoCollage";
 import { ProfileViewTracker } from "@/components/Tracking";
 import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
-import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { CATEGORY_LABELS, ageFromBirthYear, optionLabel } from "@/lib/options";
 import { type PhotoRef, collagePhotos, orderPhotos, photoUrl } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 import type { Chef } from "@/lib/types";
@@ -82,10 +82,10 @@ export default async function ChefProfilePage({ params, searchParams }: Props) {
 
   const live = chef.status === "approved";
   const catering = chef.category === "catering";
-  const age = ageFromBirthDate(chef.birth_date);
+  const age = chef.category === "catering" ? null : ageFromBirthYear(chef.birth_year);
   const line = [CATEGORY_LABELS[chef.category], optionLabel(chef.region)].filter(Boolean).join(" · ");
   const collage = collagePhotos(photos).map((p) => photoUrl(p.storage_path));
-  const meals = chef.food_tags;
+  const meals = [...new Set([...chef.food_tags.map(optionLabel), ...(chef.custom_meals ?? [])])];
   const guests =
     chef.guests_min && chef.guests_max
       ? `${chef.guests_min}–${chef.guests_max} אורחים`
@@ -119,11 +119,6 @@ export default async function ChefProfilePage({ params, searchParams }: Props) {
             {age !== null && <span className="ms-2 text-xl font-normal text-ink/60">{age}</span>}
           </h1>
           {line && <p className="mt-1 text-ink/70">{line}</p>}
-          {chef.kosher && (
-            <span className="mt-3 inline-block rounded-full bg-white px-3 py-1 text-sm ring-1 ring-ink/10">
-              {KOSHER_LABELS[chef.kosher]}
-            </span>
-          )}
         </section>
 
         <ContactButtons
@@ -143,7 +138,7 @@ export default async function ChefProfilePage({ params, searchParams }: Props) {
 
         {meals.length > 0 && (
           <Section title={catering ? "מה אנחנו מבשלים" : "מה אני מבשל/ת"}>
-            <Tags ids={meals} />
+            <Tags labels={meals} />
           </Section>
         )}
 

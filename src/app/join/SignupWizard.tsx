@@ -6,13 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 import { MAX_GALLERY_PHOTOS, PHOTO_BUCKET } from "@/lib/photos";
 import type { PhotoKind } from "@/lib/types";
 import { saveChefDraft, submitChefForReview } from "./actions";
-import { type ChefDraft, validateStep } from "./draft";
+import { type ChefDraft, PREVIEW_STEP, validateStep } from "./draft";
 import { PhotosStep, type WizardPhoto } from "./PhotosStep";
 import { ImageError, prepareImage } from "./prepareImage";
 import { PreviewStep } from "./PreviewStep";
-import { StepAbout, StepBasics, StepContact, StepFood } from "./steps";
+import { StepBasics, StepFood } from "./steps";
 
-const LAST_STEP = 6;
+const LAST_STEP = PREVIEW_STEP;
+const STEP_NAMES = ["מי אתה", "התמונות", "מה אתה מבשל"];
 
 type Props = {
   userId: string;
@@ -26,7 +27,7 @@ type Props = {
   notes: string[];
 };
 
-/** The chef signup flow: 5 steps, a preview, and a "sent" screen. Saves a draft on every "continue". */
+/** The chef signup flow: 3 steps, a preview, and a "sent" screen. Saves a draft on every "continue". */
 export function SignupWizard({ userId, initialDraft, initialChefId, initialPhotos, initialStep, mode, notes }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [step, setStep] = useState(initialStep);
@@ -207,7 +208,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
         : mode === "resubmit"
           ? "שליחה מחדש לאישור"
           : "שליחה לאישור"
-      : step === 5
+      : step === LAST_STEP - 1
         ? "לתצוגה מקדימה"
         : "המשך";
 
@@ -215,20 +216,22 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-white">
       <header className="sticky top-0 z-20 flex flex-col gap-3 bg-white px-5 pt-5 pb-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-ink/70">{step === LAST_STEP ? "תצוגה מקדימה" : `שלב ${step} מתוך 5`}</span>
+          <span className="text-sm font-medium text-ink/70">{step === LAST_STEP ? "תצוגה מקדימה" : `שלב ${step} מתוך ${LAST_STEP - 1} · ${STEP_NAMES[step - 1]}`}</span>
           <Link href="/me" className="text-base font-extrabold" aria-label="יציאה לאזור האישי. מה שנשמר יחכה לך כאן">
             Chef<span className="text-brand">a</span>
           </Link>
         </div>
         <div
-          className="h-1 rounded-full bg-ink/10"
+          className="grid grid-cols-3 gap-1.5"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={LAST_STEP}
           aria-valuenow={step}
           aria-label="התקדמות בהרשמה"
         >
-          <div className="h-1 rounded-full bg-brand transition-[width]" style={{ width: `${Math.round((step / LAST_STEP) * 100)}%` }} />
+          {STEP_NAMES.map((name, i) => (
+            <div key={name} className={`h-1 rounded-full transition-colors ${i < step ? "bg-brand" : "bg-ink/10"}`} />
+          ))}
         </div>
         {(step === 1 || step === LAST_STEP) && (notes.length > 0 || mode !== "new") && (
           <div className="flex flex-col gap-1.5 rounded-xl bg-brand/10 p-3 text-sm text-ink">
@@ -253,9 +256,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
         {step === 1 && <StepBasics {...stepProps} />}
         {step === 2 && <PhotosStep photos={photos} catering={catering} onFiles={addFiles} onRemove={removePhoto} />}
         {step === 3 && <StepFood {...stepProps} />}
-        {step === 4 && <StepAbout {...stepProps} />}
-        {step === 5 && <StepContact {...stepProps} />}
-        {step === 6 && <PreviewStep {...stepProps} photos={ordered} onMove={movePhoto} onEdit={goTo} />}
+        {step === LAST_STEP && <PreviewStep {...stepProps} photos={ordered} onMove={movePhoto} onEdit={goTo} />}
       </main>
 
       <footer className="sticky bottom-0 z-20 flex flex-col gap-2 border-t border-ink/10 bg-white px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">

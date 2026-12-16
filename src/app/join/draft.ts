@@ -1,14 +1,25 @@
-import { OPTION_GROUPS, ageFromBirthDate } from "@/lib/options";
-import type { Chef, ChefCategory, CollageLayout, KosherLevel, WorkPlace } from "@/lib/types";
+import { OPTION_GROUPS } from "@/lib/options";
+import type { Chef, ChefCategory, CollageLayout, WorkPlace } from "@/lib/types";
+
+/** The signup has 3 steps and then the preview. */
+export const PREVIEW_STEP = 4;
+export const MAX_CUSTOM_MEALS = 5;
+export const MAX_CUSTOM_MEAL_LENGTH = 30;
+
+/** Birth years offered in the form, newest first. No minimum age (owner's decision, 16.12). */
+export function birthYearOptions(): number[] {
+  const top = new Date().getFullYear();
+  return Array.from({ length: top - 1940 + 1 }, (_, i) => top - i);
+}
 
 /** Everything the chef fills in the signup form. Shared by the form (browser) and the save action (server). */
 export interface ChefDraft {
   category: ChefCategory;
   display_name: string;
-  birth_date: string; // YYYY-MM-DD, or "" when empty. Private chefs only.
+  birth_year: number | null; // private chefs only
   region: string;
-  kosher: KosherLevel | "";
-  food_tags: string[]; // meals + cuisines
+  food_tags: string[]; // meals + cuisines, from the fixed lists
+  custom_meals: string[]; // meal types the chef typed in
   guests_min: number | null; // catering only
   guests_max: number | null;
   catering_services: string[];
@@ -26,10 +37,10 @@ export function draftFromChef(chef: Chef | null, fallbackName: string, messaging
   return {
     category: chef?.category ?? "private_chef",
     display_name: chef?.display_name ?? fallbackName.split(" ")[0] ?? "",
-    birth_date: chef?.birth_date ?? "",
+    birth_year: chef?.birth_year ?? (chef?.birth_date ? Number(chef.birth_date.slice(0, 4)) : null),
     region: chef?.region ?? "",
-    kosher: chef?.kosher ?? "",
     food_tags: chef?.food_tags ?? [],
+    custom_meals: chef?.custom_meals ?? [],
     guests_min: chef?.guests_min ?? null,
     guests_max: chef?.guests_max ?? null,
     catering_services: chef?.catering_services ?? [],
@@ -70,13 +81,10 @@ export function isCuisine(id: string) {
   return OPTION_GROUPS.cuisine.includes(id);
 }
 
-/** The step that still needs something, so a returning chef lands where they stopped (6 = all set, preview). */
+/** The step that still needs something, so a returning chef lands where they stopped (4 = all set, preview). */
 export function firstIncompleteStep(d: ChefDraft, hasMainPhoto: boolean): number {
-  if (validateStep(1, d, hasMainPhoto)) return 1;
-  if (validateStep(2, d, hasMainPhoto)) return 2;
-  if (validateStep(3, d, hasMainPhoto)) return 3;
-  if (validateStep(5, d, hasMainPhoto)) return 5;
-  return 6;
+  for (const step of [1, 2, 3]) if (validateStep(step, d, hasMainPhoto)) return step;
+  return PREVIEW_STEP;
 }
 
 /** Returns a Hebrew message for the first problem in the step, or null when it can move on. */
@@ -86,31 +94,30 @@ export function validateStep(step: number, d: ChefDraft, hasMainPhoto: boolean):
     case 1: {
       if (d.display_name.trim().length < 2) return catering ? "מה שם העסק?" : "מה השם שיופיע בכרטיס?";
       if (!catering) {
-        const age = ageFromBirthDate(d.birth_date || null);
-        if (age === null) return "צריך למלא תאריך לידה";
-        // No minimum age (owner's decision, 16.12) – only a date that makes sense.
-        if (age < 0 || age > 100) return "תאריך הלידה לא נראה נכון";
+        // No minimum age (owner's decision, 16.12) – only a year that makes sense.
+        const year = d.birth_year ?? 0;
+        if (!year) return "צריך לבחור שנת לידה";
+        if (year < 1920 || year > new Date().getFullYear()) return "שנת הלידה לא נראית נכונה";
       }
       if (!d.region) return "באיזה אזור אתם עובדים?";
+      const whatsapp = normalizePhone(d.whatsapp);
+      const phone = normalizePhone(d.phone);
+      if (whatsapp === null) return "מספר הוואטסאפ לא נראה נכון";
+      if (phone === null) return "מספר הטלפון לא נראה נכון";
+      if (!whatsapp && !phone) return "צריך מספר וואטסאפ, כדי שלקוחות יוכלו לפנות";
       return null;
     }
     case 2:
       return hasMainPhoto ? null : "צריך להעלות תמונה ראשית";
     case 3: {
-      if (d.food_tags.length === 0) return "בחרו לפחות סוג ארוחה או מטבח אחד";
+      // At least one from the fixed lists, so every chef shows up in the feed filter.
+      if (d.food_tags.length === 0) return "בחרו לפחות סוג ארוחה או מטבח אחד מהרשימה";
       if (catering && d.guests_min && d.guests_max && d.guests_min > d.guests_max)
         return "מספר האורחים המינימלי גדול מהמקסימלי";
       return null;
     }
-    case 5: {
-      const whatsapp = normalizePhone(d.whatsapp);
-      const phone = normalizePhone(d.phone);
-      if (whatsapp === null) return "מספר הוואטסאפ לא נראה נכון";
-      if (phone === null) return "מספר הטלפון לא נראה נכון";
-      if (!whatsapp && !phone) return "צריך לפחות דרך אחת ליצירת קשר: וואטסאפ או טלפון";
-      if (normalizeInstagram(d.instagram) === null) return "שם המשתמש באינסטגרם לא נראה נכון";
-      return null;
-    }
+    case PREVIEW_STEP:
+      return normalizeInstagram(d.instagram) === null ? "שם המשתמש באינסטגרם לא נראה נכון" : null;
     default:
       return null;
   }

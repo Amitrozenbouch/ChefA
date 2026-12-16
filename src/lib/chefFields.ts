@@ -1,9 +1,9 @@
-import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { CATEGORY_LABELS, ageFromBirthYear, optionLabel } from "@/lib/options";
 import type { Chef, WorkPlace } from "@/lib/types";
 
 /** Columns any visitor may read. Guests can't select `*` on chefs (the pending edit is hidden from them). */
 export const PUBLIC_CHEF_COLUMNS =
-  "id, owner_id, slug, category, display_name, birth_date, region, kosher, food_tags, bio, work_history, whatsapp, phone, instagram, collage_layout, guests_min, guests_max, catering_services, status, submitted_at, approved_at, is_demo";
+  "id, owner_id, slug, category, display_name, birth_year, region, food_tags, custom_meals, bio, work_history, whatsapp, phone, instagram, collage_layout, guests_min, guests_max, catering_services, status, submitted_at, approved_at, is_demo";
 
 
 /** The editable fields of a chef profile, as plain Hebrew text. Used by the admin review screen. */
@@ -11,13 +11,13 @@ export const CHEF_FIELDS: { key: keyof Chef; label: string; format: (c: Partial<
   { key: "category", label: "סוג", format: (c) => (c.category ? CATEGORY_LABELS[c.category] : "") },
   { key: "display_name", label: "שם", format: (c) => c.display_name ?? "" },
   {
-    key: "birth_date",
-    label: "תאריך לידה",
-    format: (c) => (c.birth_date ? `${c.birth_date} (גיל ${ageFromBirthDate(c.birth_date)})` : ""),
+    key: "birth_year",
+    label: "שנת לידה",
+    format: (c) => (c.birth_year ? `${c.birth_year} (גיל ${ageFromBirthYear(c.birth_year)})` : ""),
   },
   { key: "region", label: "אזור", format: (c) => optionLabel(c.region) },
-  { key: "kosher", label: "כשרות", format: (c) => (c.kosher ? KOSHER_LABELS[c.kosher] : "") },
   { key: "food_tags", label: "ארוחות ומטבחים", format: (c) => (c.food_tags ?? []).map(optionLabel).join(", ") },
+  { key: "custom_meals", label: "ארוחות שהשף כתב", format: (c) => (c.custom_meals ?? []).join(", ") },
   {
     key: "guests_min",
     label: "אורחים",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PhotoCollage } from "@/components/PhotoCollage";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { CardViewTracker } from "@/components/Tracking";
-import { CATEGORY_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
+import { CATEGORY_LABELS, ageFromBirthYear, optionLabel } from "@/lib/options";
 import { type PhotoRef, collagePhotos, photoUrl } from "@/lib/photos";
 import type { Chef } from "@/lib/types";
 
@@ -17,7 +17,8 @@ export type FeedChef = Omit<Chef, "edit" | "edit_status" | "edit_submitted_at"> 
 type Props = { chef: FeedChef; saved: boolean; loggedIn: boolean; returnTo: string };
 
 export function ChefCard({ chef, saved, loggedIn, returnTo }: Props) {
-  const age = ageFromBirthDate(chef.birth_date);
+  const age = chef.category === "catering" ? null : ageFromBirthYear(chef.birth_year);
+  const tags = [...new Set([...chef.food_tags.map(optionLabel), ...(chef.custom_meals ?? [])])].slice(0, 3);
   const line = [CATEGORY_LABELS[chef.category], optionLabel(chef.region)].filter(Boolean).join(" · ");
   const urls = collagePhotos(chef.chef_photos ?? []).map((p) => photoUrl(p.storage_path));
 
@@ -36,11 +37,11 @@ export function ChefCard({ chef, saved, loggedIn, returnTo }: Props) {
             </h2>
             {line && <p className="truncate text-sm text-ink/70">{line}</p>}
           </div>
-          {chef.food_tags.length > 0 && (
+          {tags.length > 0 && (
             <ul className="flex flex-wrap gap-2 px-4 pb-4">
-              {chef.food_tags.slice(0, 3).map((tag) => (
+              {tags.map((tag) => (
                 <li key={tag} className="rounded-full bg-cream px-3 py-1 text-sm text-ink/80">
-                  {optionLabel(tag)}
+                  {tag}
                 </li>
               ))}
             </ul>
