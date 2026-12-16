@@ -55,7 +55,6 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
   if (guests_min && guests_max && guests_min > guests_max) [guests_min, guests_max] = [guests_max, guests_min];
 
   const flex = d.menu_flexibility;
-  const days = Array.isArray(d.usual_days) ? d.usual_days : [];
 
   return {
     row: {
@@ -75,7 +74,6 @@ function toRow(d: ChefDraft): { row: Record<string, unknown> } | { error: string
       whatsapp: whatsapp || null,
       phone: phone || null,
       instagram: instagram || null,
-      usual_days: [...new Set(days.filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))].sort(),
       collage_layout: LAYOUTS.includes(d.collage_layout) ? d.collage_layout : "grid4",
     },
   };

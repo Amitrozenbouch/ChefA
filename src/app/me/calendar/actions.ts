@@ -22,7 +22,7 @@ const back = (date: string, note?: string) => {
 const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max) || null;
 const time = (v: FormDataEntryValue | null) => (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null);
 
-/** Mark one day: available / busy by hand, or "auto" to go back to the usual days and events. */
+/** Mark one day busy by hand, or "auto" to take the mark off (the day is then busy only if it has an event). */
 export async function setDayStatus(formData: FormData) {
   const date = String(formData.get("date") ?? "");
   const status = String(formData.get("status") ?? "");
@@ -31,8 +31,8 @@ export async function setDayStatus(formData: FormData) {
   const { error } =
     status === "auto"
       ? await supabase.from("chef_availability").delete().eq("chef_id", chefId).eq("day", date)
-      : status === "available" || status === "busy"
-        ? await supabase.from("chef_availability").upsert({ chef_id: chefId, day: date, status })
+      : status === "busy"
+        ? await supabase.from("chef_availability").upsert({ chef_id: chefId, day: date, status: "busy" })
         : { error: null };
   revalidatePath("/me/calendar");
   redirect(back(date, error ? "failed" : undefined));

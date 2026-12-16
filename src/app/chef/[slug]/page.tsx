@@ -4,22 +4,20 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
-import { AVAILABILITY_DAYS, AvailabilityCalendar, availabilityStart } from "@/components/AvailabilityCalendar";
+import { AvailabilityCalendar, availabilityMonth, availabilityRange } from "@/components/AvailabilityCalendar";
 import { ContactButtons, ShareButton } from "@/components/ContactButtons";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getCurrentUser } from "@/lib/auth";
 import { PhotoCollage } from "@/components/PhotoCollage";
 import { ProfileViewTracker } from "@/components/Tracking";
-import type { DayStatus } from "@/lib/calendar";
 import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
 import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
 import { type PhotoRef, collagePhotos, orderPhotos, photoUrl } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 import type { Chef } from "@/lib/types";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ m?: string }> };
 
-const DAY_NAMES = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const FLEX_LABELS = ["", "תפריט קבוע", "מעט שינויים", "פתוח לשינויים", "גמיש מאוד", "גמיש לגמרי"];
 
 /**
@@ -69,8 +67,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Chef / catering profile. A section the chef didn't fill is never shown (PRODUCT.md §5.5). */
-export default async function ChefProfilePage({ params }: Props) {
+export default async function ChefProfilePage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const month = availabilityMonth((await searchParams).m);
   const found = await getChef(slug);
   if (!found) notFound();
   const { chef, photos } = found;
@@ -78,12 +77,9 @@ export default async function ChefProfilePage({ params }: Props) {
   const { data: fav } = user
     ? await supabase.from("favorites").select("chef_id").eq("customer_id", user.id).eq("chef_id", chef.id).maybeSingle()
     : { data: null };
-  const { data: days } = await supabase.rpc("chef_calendar_days", {
-    p_chef_id: chef.id,
-    p_from: availabilityStart(),
-    p_days: AVAILABILITY_DAYS,
-  });
-  const calendarDays = (days ?? []) as { day: string; status: DayStatus }[];
+  const range = availabilityRange(month);
+  const { data: days } = await supabase.rpc("chef_calendar_days", { p_chef_id: chef.id, p_from: range.from, p_days: range.days });
+  const calendarDays = (days ?? []) as { day: string; status: string }[];
 
   const live = chef.status === "approved";
   const catering = chef.category === "catering";
@@ -191,16 +187,11 @@ export default async function ChefProfilePage({ params }: Props) {
           </Section>
         )}
 
-        {calendarDays.some((d) => d.status !== "off") && (
-          <Section title="זמינות בשבועות הקרובים">
-            <AvailabilityCalendar days={calendarDays} />
-          </Section>
-        )}
-
-        {chef.usual_days.length > 0 && (
-          <Section title="פנוי/ה בדרך כלל בימים">
-            <Tags labels={[...chef.usual_days].sort().map((d) => DAY_NAMES[d])} />
-          </Section>
+        {calendarDays.length > 0 && (
+          <section id="availability" className="flex scroll-mt-20 flex-col gap-3">
+            <h2 className="text-lg font-bold">יומן זמינות</h2>
+            <AvailabilityCalendar days={calendarDays} month={month} basePath={`/chef/${chef.slug}`} />
+          </section>
         )}
 
         {photos.length > 0 && (

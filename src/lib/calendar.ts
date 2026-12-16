@@ -2,7 +2,8 @@
 
 export const TZ = "Asia/Jerusalem";
 
-export type DayStatus = "available" | "busy" | "off";
+/** Every day is a working day: busy (marked, or has an event) or free. */
+export type DayStatus = "available" | "busy";
 
 export type ChefEvent = {
   id: string;

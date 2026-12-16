@@ -33,7 +33,6 @@ export interface Chef {
   menu_flexibility: number | null;
   bio: string | null;
   work_history: WorkPlace[];
-  usual_days: number[];
   whatsapp: string | null;
   phone: string | null;
   instagram: string | null;

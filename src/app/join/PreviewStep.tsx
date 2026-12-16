@@ -25,7 +25,7 @@ type Section = {
   filled: boolean;
 };
 
-/* ── Step 7: preview ──────────────────────────────────────── */
+/* ── Step 6: preview ──────────────────────────────────────── */
 export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
   const [removed, setRemoved] = useState<Record<string, Partial<ChefDraft>>>({});
   const catering = draft.category === "catering";
@@ -63,7 +63,6 @@ export function PreviewStep({ draft, set, photos, onMove, onEdit }: Props) {
       filled: draft.work_history.some((w) => w.place.trim()),
     },
     { name: "פרטי קשר", step: 5, filled: true },
-    { name: "יומן זמינות", step: 6, clear: { usual_days: [] }, filled: draft.usual_days.length > 0 },
   ];
 
   const toggle = (s: Section) => {

@@ -10,9 +10,9 @@ import { type ChefDraft, validateStep } from "./draft";
 import { PhotosStep, type WizardPhoto } from "./PhotosStep";
 import { ImageError, prepareImage } from "./prepareImage";
 import { PreviewStep } from "./PreviewStep";
-import { StepAbout, StepBasics, StepContact, StepDays, StepFood } from "./steps";
+import { StepAbout, StepBasics, StepContact, StepFood } from "./steps";
 
-const LAST_STEP = 7;
+const LAST_STEP = 6;
 
 type Props = {
   userId: string;
@@ -26,7 +26,7 @@ type Props = {
   notes: string[];
 };
 
-/** The chef signup flow: 6 steps, a preview, and a "sent" screen. Saves a draft on every "continue". */
+/** The chef signup flow: 5 steps, a preview, and a "sent" screen. Saves a draft on every "continue". */
 export function SignupWizard({ userId, initialDraft, initialChefId, initialPhotos, initialStep, mode, notes }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [step, setStep] = useState(initialStep);
@@ -207,7 +207,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
         : mode === "resubmit"
           ? "שליחה מחדש לאישור"
           : "שליחה לאישור"
-      : step === 6
+      : step === 5
         ? "לתצוגה מקדימה"
         : "המשך";
 
@@ -215,7 +215,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-white">
       <header className="sticky top-0 z-20 flex flex-col gap-3 bg-white px-5 pt-5 pb-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-ink/70">{step === LAST_STEP ? "תצוגה מקדימה" : `שלב ${step} מתוך 6`}</span>
+          <span className="text-sm font-medium text-ink/70">{step === LAST_STEP ? "תצוגה מקדימה" : `שלב ${step} מתוך 5`}</span>
           <Link href="/me" className="text-base font-extrabold" aria-label="יציאה לאזור האישי. מה שנשמר יחכה לך כאן">
             Chef<span className="text-brand">a</span>
           </Link>
@@ -255,8 +255,7 @@ export function SignupWizard({ userId, initialDraft, initialChefId, initialPhoto
         {step === 3 && <StepFood {...stepProps} />}
         {step === 4 && <StepAbout {...stepProps} />}
         {step === 5 && <StepContact {...stepProps} />}
-        {step === 6 && <StepDays {...stepProps} />}
-        {step === 7 && <PreviewStep {...stepProps} photos={ordered} onMove={movePhoto} onEdit={goTo} />}
+        {step === 6 && <PreviewStep {...stepProps} photos={ordered} onMove={movePhoto} onEdit={goTo} />}
       </main>
 
       <footer className="sticky bottom-0 z-20 flex flex-col gap-2 border-t border-ink/10 bg-white px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))]">

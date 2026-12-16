@@ -75,7 +75,7 @@ export default async function JoinPage({ searchParams }: Props) {
   // New chefs start with the box ticked (they can untick it); returning chefs see what they chose.
   const draft = draftFromChef(chef ? withEdit(chef) : null, profile?.full_name ?? "", chef ? !!consent?.messaging_consent_at : true);
   const step =
-    mode === "edit" ? 7 : mode === "resubmit" ? 1 : chef ? firstIncompleteStep(draft, photos.some((p) => p.kind === "main")) : 1;
+    mode === "edit" ? 6 : mode === "resubmit" ? 1 : chef ? firstIncompleteStep(draft, photos.some((p) => p.kind === "main")) : 1;
 
   return (
     <SignupWizard

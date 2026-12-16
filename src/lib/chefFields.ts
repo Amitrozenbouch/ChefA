@@ -3,9 +3,8 @@ import type { Chef, WorkPlace } from "@/lib/types";
 
 /** Columns any visitor may read. Guests can't select `*` on chefs (the pending edit is hidden from them). */
 export const PUBLIC_CHEF_COLUMNS =
-  "id, owner_id, slug, category, display_name, birth_date, region, kosher, food_tags, occasions, menu_flexibility, bio, work_history, usual_days, whatsapp, phone, instagram, collage_layout, guests_min, guests_max, catering_services, status, submitted_at, approved_at, is_demo";
+  "id, owner_id, slug, category, display_name, birth_date, region, kosher, food_tags, occasions, menu_flexibility, bio, work_history, whatsapp, phone, instagram, collage_layout, guests_min, guests_max, catering_services, status, submitted_at, approved_at, is_demo";
 
-const DAY_NAMES = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 
 /** The editable fields of a chef profile, as plain Hebrew text. Used by the admin review screen. */
 export const CHEF_FIELDS: { key: keyof Chef; label: string; format: (c: Partial<Chef>) => string }[] = [
@@ -36,7 +35,6 @@ export const CHEF_FIELDS: { key: keyof Chef; label: string; format: (c: Partial<
   { key: "whatsapp", label: "וואטסאפ", format: (c) => c.whatsapp ?? "" },
   { key: "phone", label: "טלפון", format: (c) => c.phone ?? "" },
   { key: "instagram", label: "אינסטגרם", format: (c) => (c.instagram ? `@${c.instagram}` : "") },
-  { key: "usual_days", label: "ימים פנויים", format: (c) => (c.usual_days ?? []).map((d) => DAY_NAMES[d]).join(", ") },
   { key: "collage_layout", label: "פריסת קולאז'", format: (c) => c.collage_layout ?? "" },
 ];
 

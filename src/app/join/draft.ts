@@ -19,7 +19,6 @@ export interface ChefDraft {
   whatsapp: string;
   phone: string;
   instagram: string;
-  usual_days: number[];
   collage_layout: CollageLayout;
   /** Agrees to get system messages (approval, "did a meal close?") by WhatsApp / SMS. Stored on the profile. */
   messaging_consent: boolean;
@@ -43,7 +42,6 @@ export function draftFromChef(chef: Chef | null, fallbackName: string, messaging
     whatsapp: chef?.whatsapp ?? "",
     phone: chef?.phone ?? "",
     instagram: chef?.instagram ?? "",
-    usual_days: chef?.usual_days ?? [],
     collage_layout: chef?.collage_layout ?? "grid4",
     messaging_consent: messagingConsent,
   };
@@ -84,7 +82,7 @@ export function firstIncompleteStep(d: ChefDraft, hasMainPhoto: boolean): number
   if (validateStep(2, d, hasMainPhoto)) return 2;
   if (validateStep(3, d, hasMainPhoto)) return 3;
   if (validateStep(5, d, hasMainPhoto)) return 5;
-  return 7;
+  return 6;
 }
 
 /** Returns a Hebrew message for the first problem in the step, or null when it can move on. */

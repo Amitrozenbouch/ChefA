@@ -62,7 +62,6 @@ function importError(code: string) {
 const STATUS_CELL: Record<DayStatus, string> = {
   available: "bg-white text-ink ring-1 ring-ink/10",
   busy: "bg-espresso text-cream",
-  off: "bg-ink/5 text-ink/40",
 };
 
 const when = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" });
@@ -75,9 +74,9 @@ export default async function CalendarPage({ searchParams }: Props) {
 
   const { data: chef } = await supabase
     .from("chefs")
-    .select("id, usual_days")
+    .select("id")
     .eq("owner_id", user.id)
-    .maybeSingle<{ id: string; usual_days: number[] }>();
+    .maybeSingle<{ id: string }>();
   if (!chef) redirect("/join");
 
   const today = ilDate();
@@ -98,22 +97,21 @@ export default async function CalendarPage({ searchParams }: Props) {
       .order("starts_at")
       .limit(1000),
     selected
-      ? supabase.from("chef_availability").select("status").eq("chef_id", chef.id).eq("day", selected)
+      ? supabase.from("chef_availability").select("status").eq("chef_id", chef.id).eq("day", selected).eq("status", "busy")
       : Promise.resolve({ data: [] as { status: string }[] }),
     supabase.rpc("my_calendar_settings"),
   ]);
 
-  const statusOf = new Map(((days ?? []) as { day: string; status: DayStatus }[]).map((r) => [r.day, r.status]));
+  const statusOf = new Map(((days ?? []) as { day: string; status: string }[]).map((r) => [r.day, (r.status === "busy" ? "busy" : "available") as DayStatus]));
   const events = (eventRows ?? []) as ChefEvent[];
   const eventsOn = (date: string) => {
     const start = ilToDate(date).getTime(), end = ilToDate(addDays(date, 1)).getTime();
     return events.filter((e) => new Date(e.starts_at).getTime() < end && new Date(e.ends_at).getTime() > start);
   };
-  const override = (overrides as { status: string }[] | null)?.[0]?.status ?? null;
+  const markedBusy = ((overrides as { status: string }[] | null) ?? []).length > 0;
   const settings = ((settingsRows ?? []) as Settings[])[0] ?? null;
   const feedUrl = settings ? `${SITE.replace(/\/$/, "")}/api/calendar/${settings.feed_token}` : "";
   const dayEvents = selected ? eventsOn(selected) : [];
-  const usual = selected ? chef.usual_days.includes(new Date(`${selected}T12:00:00Z`).getUTCDay()) : false;
 
   return (
     <>
@@ -145,14 +143,14 @@ export default async function CalendarPage({ searchParams }: Props) {
           </div>
           <div className="grid grid-cols-7 gap-1">
             {grid.map((date) => {
-              const status = statusOf.get(date) ?? "off";
+              const status = statusOf.get(date) ?? "available";
               const inMonth = date.startsWith(month);
               const count = eventsOn(date).length;
               return (
                 <Link
                   key={date}
                   href={`/me/calendar?m=${month}&d=${date}`}
-                  aria-label={`${dayLabel(date)}: ${status === "busy" ? "תפוס" : status === "available" ? "פנוי" : "לא עובד"}${count ? `, ${count} אירועים` : ""}`}
+                  aria-label={`${dayLabel(date)}: ${status === "busy" ? "תפוס" : "פנוי"}${count ? `, ${count} אירועים` : ""}`}
                   aria-current={date === selected ? "date" : undefined}
                   className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm ${STATUS_CELL[status]} ${
                     inMonth ? "" : "opacity-40"
@@ -167,7 +165,6 @@ export default async function CalendarPage({ searchParams }: Props) {
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70">
             <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-white ring-1 ring-ink/20" /> פנוי</span>
             <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-espresso" /> תפוס</span>
-            <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-ink/10" /> לא עובד</span>
             <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-brand" /> יש אירוע</span>
           </p>
         </section>
@@ -182,29 +179,21 @@ export default async function CalendarPage({ searchParams }: Props) {
 
             <div className="flex flex-col gap-2">
               <p className="text-sm text-ink/70">
-                {override === "busy"
-                  ? "סימנת את היום כתפוס."
-                  : override === "available"
-                    ? "סימנת את היום כפנוי."
-                    : dayEvents.length
-                      ? "היום תפוס כי יש בו אירוע."
-                      : usual
-                        ? "יום עבודה רגיל שלך, ולכן הוא פנוי."
-                        : "זה לא אחד מימי העבודה הרגילים שלך."}
+                {markedBusy
+                  ? "סימנת את היום כתפוס. הוא מופיע תפוס בפרופיל שלך."
+                  : dayEvents.length
+                    ? "יש ביום אירוע, ולכן הוא מופיע תפוס בפרופיל שלך."
+                    : "היום פנוי. בפרופיל שלך הוא מופיע כפנוי."}
               </p>
-              <form action={setDayStatus} className="flex gap-2">
+              <form action={setDayStatus}>
                 <input type="hidden" name="date" value={selected} />
-                <button name="status" value="available" aria-pressed={override === "available"}
-                  className={`min-h-11 flex-1 rounded-full text-sm font-semibold ${override === "available" ? "bg-ink text-white" : "ring-1 ring-ink/15"}`}>
-                  פנוי
-                </button>
-                <button name="status" value="busy" aria-pressed={override === "busy"}
-                  className={`min-h-11 flex-1 rounded-full text-sm font-semibold ${override === "busy" ? "bg-ink text-white" : "ring-1 ring-ink/15"}`}>
-                  תפוס
-                </button>
-                {override && (
-                  <button name="status" value="auto" className="min-h-11 flex-1 rounded-full text-sm font-semibold ring-1 ring-ink/15">
-                    ביטול הסימון
+                {markedBusy ? (
+                  <button name="status" value="auto" className="min-h-11 w-full rounded-full text-sm font-semibold ring-1 ring-ink/15">
+                    ביטול הסימון "תפוס"
+                  </button>
+                ) : (
+                  <button name="status" value="busy" className="min-h-11 w-full rounded-full bg-ink text-sm font-semibold text-white">
+                    לסמן את היום כתפוס
                   </button>
                 )}
               </form>
