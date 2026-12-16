@@ -4,11 +4,13 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { AppHeader } from "@/components/AppHeader";
+import { AVAILABILITY_DAYS, AvailabilityCalendar, availabilityStart } from "@/components/AvailabilityCalendar";
 import { ContactButtons, ShareButton } from "@/components/ContactButtons";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { getCurrentUser } from "@/lib/auth";
 import { PhotoCollage } from "@/components/PhotoCollage";
 import { ProfileViewTracker } from "@/components/Tracking";
+import type { DayStatus } from "@/lib/calendar";
 import { PUBLIC_CHEF_COLUMNS } from "@/lib/chefFields";
 import { CATEGORY_LABELS, KOSHER_LABELS, ageFromBirthDate, optionLabel } from "@/lib/options";
 import { type PhotoRef, collagePhotos, orderPhotos, photoUrl } from "@/lib/photos";
@@ -76,6 +78,12 @@ export default async function ChefProfilePage({ params }: Props) {
   const { data: fav } = user
     ? await supabase.from("favorites").select("chef_id").eq("customer_id", user.id).eq("chef_id", chef.id).maybeSingle()
     : { data: null };
+  const { data: days } = await supabase.rpc("chef_calendar_days", {
+    p_chef_id: chef.id,
+    p_from: availabilityStart(),
+    p_days: AVAILABILITY_DAYS,
+  });
+  const calendarDays = (days ?? []) as { day: string; status: DayStatus }[];
 
   const live = chef.status === "approved";
   const catering = chef.category === "catering";
@@ -180,6 +188,12 @@ export default async function ChefProfilePage({ params }: Props) {
                 </li>
               ))}
             </ul>
+          </Section>
+        )}
+
+        {calendarDays.some((d) => d.status !== "off") && (
+          <Section title="זמינות בשבועות הקרובים">
+            <AvailabilityCalendar days={calendarDays} />
           </Section>
         )}
 

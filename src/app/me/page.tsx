@@ -67,6 +67,9 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                   {chef.edit ? "המשך עריכת הפרופיל" : "עריכת הפרופיל"}
                 </Link>
               )}
+              <Link href="/me/calendar" className="rounded-full px-6 py-3 text-center font-semibold ring-1 ring-ink/15">
+                היומן שלי
+              </Link>
               {chef.status === "approved" && (
                 <Link href="/me/stats" className="rounded-full bg-brand px-6 py-3 text-center font-semibold text-white">
                   החשיפה שלך: צפיות ופניות
