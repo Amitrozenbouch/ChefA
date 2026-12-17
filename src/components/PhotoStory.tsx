@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 
 /**
  * Photos one at a time, like a story: thin bars on top show where you are; a tap or a swipe moves on.
- * Used by the feed card and the profile's top. With no photos it is a plain dark panel.
+ * Used by the feed card and the profile's top. With no photos it is a plain dark panel. Give it a position in className.
  */
 export function PhotoStory({
   urls,
@@ -32,7 +32,7 @@ export function PhotoStory({
   const go = (step: number) => count > 1 && setIndex((i) => (i + step + count) % count);
 
   return (
-    <div className={`relative overflow-hidden bg-cocoa ${className}`}>
+    <div className={`overflow-hidden bg-cocoa ${className}`}>
       {urls.map((url, i) => (
         <div key={url} className={`absolute inset-0 transition-opacity duration-200 ${i === index ? "opacity-100" : "opacity-0"}`} aria-hidden={i !== index}>
           <Image src={url} alt="" fill sizes={sizes} priority={priority && i === 0} className="object-cover" />
