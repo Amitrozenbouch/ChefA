@@ -33,10 +33,10 @@ docs/               PRODUCT.md, ROADMAP.md, phases/
 - כל הטקסט שמוצג למשתמש בעברית.
 
 ### עיצוב
-- צבעים רק מהטוקנים שב-`src/app/globals.css`: `brand`, `brand-light`, `ink`, `cream`, `espresso`, `cocoa`. לא כותבים קודי צבע ישירות במחלקות.
+- צבעים רק מהטוקנים שב-`src/app/globals.css`: `brand`, `brand-dark`, `brand-light`, `ink`, `cream`, `sand`, `mist`, `espresso`, `cocoa` (פלטה ירוקה מ-17.12). לא כותבים קודי צבע ישירות במחלקות.
 - פונט Heebo, מוגדר ב-`layout.tsx`.
 - קודם כל טלפון: בונים ל-375px ומרחיבים משם.
-- המסכים כבר עוצבו: https://claude.ai/artifact/BJzyHw5mJ5hrELQ61jn1Xe – בונים לפיהם.
+- העיצוב הנוכחי: "Chefa – עיצוב מסכים" https://claude.ai/artifact/HJvVLtWUh6kqsy612einTN (עמוד "עיצוב סופי · סגנון טינדר") – בונים לפיו. הקנבס הישן: https://claude.ai/artifact/BJzyHw5mJ5hrELQ61jn1Xe
 
 ### נתונים ואבטחה
 - **RLS פעיל על כל טבלה**, עם מדיניות מפורשת לפי טבלת ההרשאות ב-PRODUCT.md §8.

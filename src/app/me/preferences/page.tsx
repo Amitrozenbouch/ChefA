@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { AppHeader } from "@/components/AppHeader";
+import { BottomNav } from "@/components/BottomNav";
 import { getCurrentUser } from "@/lib/auth";
 import { OPTION_GROUPS, optionLabel } from "@/lib/options";
 
@@ -41,28 +41,27 @@ export default async function PreferencesPage({ searchParams }: Props) {
 
   return (
     <>
-      <AppHeader />
-      <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-6">
+      <main className="mx-auto flex max-w-md flex-col gap-5 px-5 pt-10 pb-28">
         <div>
-          <h1 className="text-2xl font-extrabold">העדפות טעם</h1>
+          <h1 className="text-[30px] leading-tight font-extrabold tracking-tight">העדפות טעם</h1>
           <p className="mt-1 text-ink/70">מה בא לך? שפים שמתאימים יופיעו ראשונים בפיד. אף שף לא מוסתר.</p>
         </div>
 
         {saved && (
-          <p role="status" className="rounded-2xl bg-white p-3 ring-1 ring-ink/10">
+          <p role="status" className="rounded-[22px] bg-white p-4 font-semibold text-brand">
             נשמר. הפיד מסודר עכשיו לפי הטעם שלך.
           </p>
         )}
 
         <form action={savePreferences} className="flex flex-col gap-5">
           {GROUPS.map((g) => (
-            <fieldset key={g.title} className="flex flex-col gap-2">
+            <fieldset key={g.title} className="flex flex-col gap-2 rounded-[22px] bg-white p-4.5">
               <legend className="mb-2 font-bold">{g.title}</legend>
               <div className="flex flex-wrap gap-2">
                 {g.ids.map((id) => (
                   <label
                     key={id}
-                    className="flex min-h-11 cursor-pointer items-center rounded-full border border-ink/20 bg-white px-4 text-sm font-medium has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white"
+                    className="flex h-[42px] cursor-pointer items-center rounded-full border-[1.5px] border-sand bg-white px-4 text-[14.5px] font-semibold has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-white"
                   >
                     <input type="checkbox" name="food" value={id} defaultChecked={chosen.has(id)} className="sr-only" />
                     {optionLabel(id)}
@@ -71,15 +70,16 @@ export default async function PreferencesPage({ searchParams }: Props) {
               </div>
             </fieldset>
           ))}
-          <button type="submit" className="min-h-12 rounded-full bg-brand font-bold text-white">
+          <button type="submit" className="h-14 rounded-full bg-gradient-to-br from-brand-dark to-brand text-base font-extrabold text-white">
             שמירה
           </button>
         </form>
 
-        <Link href="/me" className="font-semibold text-brand">
+        <Link href="/me" className="text-center font-semibold text-brand">
           חזרה לאזור האישי
         </Link>
       </main>
+      <BottomNav active="me" loggedIn tone="light" />
     </>
   );
 }

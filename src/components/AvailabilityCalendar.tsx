@@ -36,36 +36,43 @@ export function AvailabilityCalendar({ days, month, basePath }: { days: { day: s
   const last = shiftMonth(first, AVAILABILITY_MONTHS - 1);
   const grid = monthGrid(month);
 
+  const nav = (target: string, label: string, arrow: string) => (
+    <Link
+      href={`${basePath}?m=${target}#availability`}
+      scroll={false}
+      aria-label={label}
+      className="flex size-9 items-center justify-center rounded-full bg-white text-lg font-bold"
+    >
+      <span aria-hidden="true" className="rtl:rotate-180">{arrow}</span>
+    </Link>
+  );
+
   return (
-    <div className="flex flex-col gap-3">
-      <p className="font-semibold">
-        {free30 === 0 ? "תפוס בכל 30 הימים הקרובים" : free30 === 30 ? "פנוי בכל 30 הימים הקרובים" : `פנוי ב-${free30} מתוך 30 הימים הקרובים`}
+    <div className="flex flex-col gap-3 rounded-3xl bg-sand p-4 ring-1 ring-ink/5">
+      <div className="flex items-center gap-1.5">
+        <h3 className="flex-1 text-lg font-extrabold">{monthLabel(month)}</h3>
+        {month > first ? nav(shiftMonth(month, -1), "החודש הקודם", "‹") : <span className="size-9" />}
+        {month < last ? nav(shiftMonth(month, 1), "החודש הבא", "›") : <span className="size-9" />}
+      </div>
+      <p className="flex items-center gap-2 text-[14.5px]">
+        <span aria-hidden="true" className="size-2.5 rounded-full bg-brand" />
+        {free30 === 0 ? (
+          "תפוס בכל 30 הימים הקרובים"
+        ) : free30 === 30 ? (
+          "פנוי בכל 30 הימים הקרובים"
+        ) : (
+          <span>
+            פנוי ב-<b>{free30}</b> מתוך 30 הימים הקרובים
+          </span>
+        )}
       </p>
 
-      <div className="flex items-center justify-between">
-        {month > first ? (
-          <Link href={`${basePath}?m=${shiftMonth(month, -1)}#availability`} scroll={false} aria-label="החודש הקודם" className="flex size-11 items-center justify-center rounded-full ring-1 ring-ink/10">
-            <span aria-hidden="true" className="rtl:rotate-180">‹</span>
-          </Link>
-        ) : (
-          <span className="size-11" />
-        )}
-        <h3 className="font-bold">{monthLabel(month)}</h3>
-        {month < last ? (
-          <Link href={`${basePath}?m=${shiftMonth(month, 1)}#availability`} scroll={false} aria-label="החודש הבא" className="flex size-11 items-center justify-center rounded-full ring-1 ring-ink/10">
-            <span aria-hidden="true" className="rtl:rotate-180">›</span>
-          </Link>
-        ) : (
-          <span className="size-11" />
-        )}
-      </div>
-
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-ink/60" aria-hidden="true">
+      <div className="grid grid-cols-7 gap-[5px] text-center text-xs font-semibold text-ink/60" aria-hidden="true">
         {WEEKDAY_SHORT.map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>
-      <ul className="grid grid-cols-7 gap-1">
+      <ul className="grid grid-cols-7 gap-[5px]">
         {grid.map((day) => {
           const inMonth = day.startsWith(month);
           if (!inMonth) return <li key={day} aria-hidden="true" />;
@@ -76,18 +83,18 @@ export function AvailabilityCalendar({ days, month, basePath }: { days: { day: s
             <li
               key={day}
               aria-label={`${d}: ${past ? "עבר" : s === "busy" ? "תפוס" : "פנוי"}`}
-              className={`flex aspect-square items-center justify-center rounded-lg text-sm ${
-                past ? "text-ink/25" : s === "busy" ? "bg-espresso text-cream" : "bg-white ring-1 ring-ink/10"
-              } ${day === today ? "font-extrabold" : ""}`}
+              className={`flex h-10 items-center justify-center rounded-xl text-sm font-bold ${
+                past ? "text-ink/25" : s === "busy" ? "bg-cocoa text-white/55 line-through" : "bg-white"
+              } ${day === today ? "ring-2 ring-brand" : ""}`}
             >
               {d}
             </li>
           );
         })}
       </ul>
-      <p className="flex gap-4 text-xs text-ink/70" aria-hidden="true">
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-white ring-1 ring-ink/20" /> פנוי</span>
-        <span className="flex items-center gap-1.5"><span className="size-3 rounded bg-espresso" /> תפוס</span>
+      <p className="flex gap-4 text-[12.5px] text-ink/65" aria-hidden="true">
+        <span className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-white" /> פנוי</span>
+        <span className="flex items-center gap-1.5"><span className="size-3.5 rounded bg-cocoa" /> תפוס</span>
       </p>
     </div>
   );
